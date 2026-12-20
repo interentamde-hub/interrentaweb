@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "InterRenta — Bienes Raíces Oriente Antioqueño",
+  "short_name": "InterRenta",
+  "description": "Arriendo y venta de propiedades en el Oriente Antioqueño.",
+  "lang": "es-CO",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#161616",
+  "theme_color": "#161616",
+  "categories": ["business", "lifestyle"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

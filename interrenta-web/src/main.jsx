@@ -10,6 +10,13 @@ import './index.css'
 // inyecte los de cada página sin duplicados.
 document.querySelectorAll('head [data-static-seo]').forEach((el) => el.remove())
 
+// Service worker de la PWA (solo en producción: en dev interferiría con Vite).
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {})
+  })
+}
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <HelmetProvider>
