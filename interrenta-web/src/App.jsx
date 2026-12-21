@@ -33,6 +33,9 @@ export default function App() {
   const { pathname } = useLocation()
   // /nosotros es la tarjeta de contacto: trae su propia entrada y ya es todo WhatsApp y redes.
   const isProfile = pathname === '/nosotros' || pathname === '/perfil'
+  // Login y panel del admin: herramienta interna, sin WhatsApp ni asistente para clientes.
+  const isAdmin = /-ir8x7k2m9z(\/|$)/.test(pathname)
+  const showContactWidgets = !isProfile && !isAdmin
 
   // ── Scroll suave (Lenis) solo en desktop; mobile usa scroll nativo ──────────
   useEffect(() => {
@@ -77,9 +80,9 @@ export default function App() {
     {!isProfile && <BrandPreloader logoSrc={logo} />}
     <RouteTransition logoSrc={logo} />
     <CustomCursor />
-    {!isProfile && <WhatsAppFloat />}
+    {showContactWidgets && <WhatsAppFloat />}
     {/* Opcional: si su chunk no carga, la página sigue sin el asistente */}
-    {!isProfile && (
+    {showContactWidgets && (
       <ErrorBoundary fallback={null}>
         <Suspense fallback={null}>
           <AssistantWidget />
