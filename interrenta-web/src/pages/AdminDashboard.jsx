@@ -8,7 +8,7 @@ import { supabase } from '../services/supabase'
 import AvailabilityDot from '../components/ui/AvailabilityDot'
 import PropertyModal from '../components/admin/PropertyModal'
 import { downloadPropertyQrImage } from '../lib/propertyQrImage'
-import { needsOptimizing, optimizeExistingCovers } from '../services/propertyImages'
+import { needsOptimizing, optimizeExistingCovers, removeStoredImages } from '../services/propertyImages'
 import { formatBytes } from '../lib/compressImage'
 
 const QR_VARIANTS = [
@@ -63,6 +63,7 @@ export default function AdminDashboard() {
     const { error } = await deleteProperty(property.id)
     if (!error) {
       setProperties((list) => list.filter((p) => p.id !== property.id))
+      removeStoredImages([property.cover_url, ...(property.gallery || [])])
     } else {
       alert(`No se pudo eliminar: ${error.message}`)
     }
@@ -413,6 +414,7 @@ export default function AdminDashboard() {
           setEditingProperty(null)
         }}
         onSuccess={loadProperties}
+        galleryEnabled={properties.some((p) => 'gallery' in p)}
         property={editingProperty}
       />
     </div>

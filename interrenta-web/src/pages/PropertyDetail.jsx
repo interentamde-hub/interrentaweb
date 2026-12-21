@@ -14,6 +14,7 @@ import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { getPropertyByCode } from "../services/property.service";
 import Navbar from "../components/layout/Navbar";
+import PropertyGallery from "../components/property/PropertyGallery";
 import Seo from "../components/common/Seo";
 import { propertySeo, WA_NUMBER } from "../lib/seoContent";
 
@@ -96,6 +97,9 @@ export default function PropertyDetail() {
   }
 
   const status = statusConfig[property.status] || statusConfig.disponible;
+  // Portada + galería, sin repetidas
+  const photos = [...new Set([property.cover_url, ...(property.gallery || [])].filter(Boolean))];
+  const hasGallery = photos.length > 1;
   const location =
     property.address ||
     `${property.sector || ""}${property.subsector ? `, ${property.subsector}` : ""}`;
@@ -150,8 +154,18 @@ export default function PropertyDetail() {
           }}
         />
 
-        {/* Instagram — ver más fotos */}
-        {property.instagram_url && (
+        {/* Ver fotos: la galería propia si la hay; si no, Instagram */}
+        {hasGallery ? (
+          <a
+            href="#galeria"
+            data-cursor="hover"
+            className="absolute top-24 right-4 sm:right-8 z-10 px-4 py-2 rounded-xl font-semibold text-sm flex items-center gap-2 transition-all hover:scale-105 backdrop-blur"
+            style={{ backgroundColor: "rgba(255,255,255,0.92)", color: "#161616", fontFamily: SANS }}
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="m21 16-5-5-8 8" /></svg>
+            {photos.length} fotos
+          </a>
+        ) : property.instagram_url && (
           <a
             href={property.instagram_url}
             target="_blank"
@@ -244,6 +258,12 @@ export default function PropertyDetail() {
         <div className="max-w-6xl mx-auto grid lg:grid-cols-3 gap-8 lg:gap-12">
           {/* Columna principal */}
           <div className="lg:col-span-2 space-y-8">
+            {hasGallery && (
+              <div id="galeria" style={{ scrollMarginTop: 96 }}>
+                <PropertyGallery photos={photos} alt={property.title} />
+              </div>
+            )}
+
             {/* Características */}
             {features.length > 0 && (
               <motion.div
@@ -390,7 +410,7 @@ export default function PropertyDetail() {
                   >
                     Solicitar información
                   </a>
-                  {property.instagram_url && (
+                  {property.instagram_url && !hasGallery && (
                     <a
                       href={property.instagram_url}
                       target="_blank"

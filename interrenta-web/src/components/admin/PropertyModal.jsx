@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { uploadBlob } from '../../services/propertyImages'
+import { uploadBlob, removeStoredImages } from '../../services/propertyImages'
 import { compressImage, formatBytes } from '../../lib/compressImage'
 import { createProperty, updateProperty } from '../../services/property.service'
 
@@ -19,11 +19,20 @@ const initialForm = {
   instagram_url: ''
 }
 
-export default function PropertyModal({ isOpen, onClose, onSuccess, property = null }) {
+const MAX_GALLERY = 30
+let galleryKey = 0
+
+/** Fotos de la galería: las ya subidas ({ url }) y las nuevas ({ file: resultado de compressImage }). */
+const toGalleryItems = (urls) => (urls || []).map((url) => ({ key: ++galleryKey, url, preview: url }))
+
+// galleryEnabled: la tabla ya tiene la columna "gallery" (si no, no se envía)
+export default function PropertyModal({ isOpen, onClose, onSuccess, property = null, galleryEnabled = false }) {
   const [form, setForm] = useState(property || initialForm)
   // Foto nueva ya comprimida: { blob, ext, before, after, compressed }
   const [image, setImage] = useState(null)
   const [compressing, setCompressing] = useState(false)
+  const [gallery, setGallery] = useState([])
+  const [galleryBusy, setGalleryBusy] = useState(null) // texto de progreso
   const [preview, setPreview] = useState(property?.cover_url || null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -51,6 +60,8 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
     }
     setImage(null)
     setError(null)
+    setGallery(toGalleryItems(property?.gallery))
+    setGalleryBusy(null)
   }, [property, isOpen])
 
   const handleChange = (e) => {
@@ -72,6 +83,30 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
     }
   }
 
+  const handleGalleryAdd = async (e) => {
+    const files = Array.from(e.target.files || []).slice(0, MAX_GALLERY - gallery.length)
+    e.target.value = ''
+    if (!files.length) return
+    for (let i = 0; i < files.length; i++) {
+      setGalleryBusy(`Optimizando ${i + 1} de ${files.length}…`)
+      const file = await compressImage(files[i])
+      setGallery((g) => [...g, { key: ++galleryKey, file, preview: URL.createObjectURL(file.blob) }])
+    }
+    setGalleryBusy(null)
+  }
+
+  const moveGalleryItem = (index, delta) => {
+    setGallery((g) => {
+      const j = index + delta
+      if (j < 0 || j >= g.length) return g
+      const next = [...g]
+      ;[next[index], next[j]] = [next[j], next[index]]
+      return next
+    })
+  }
+
+  const removeGalleryItem = (index) => setGallery((g) => g.filter((_, i) => i !== index))
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setLoading(true)
@@ -82,6 +117,21 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
 
       if (image) {
         cover_url = await uploadBlob(image.blob, image.ext)
+      }
+
+      // Galería: sube las nuevas en orden y conserva las ya subidas
+      let galleryUrls = null
+      if (galleryEnabled) {
+        galleryUrls = []
+        const pending = gallery.filter((it) => it.file).length
+        let uploaded = 0
+        for (const it of gallery) {
+          if (it.url) { galleryUrls.push(it.url); continue }
+          uploaded += 1
+          setGalleryBusy(`Subiendo fotos ${uploaded} de ${pending}…`)
+          galleryUrls.push(await uploadBlob(it.file.blob, it.file.ext))
+        }
+        setGalleryBusy(null)
       }
 
       const propertyData = {
@@ -98,7 +148,8 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
         bathrooms: parseInt(form.bathrooms) || null,
         area: parseFloat(form.area) || null,
         address: form.address || null,
-        instagram_url: form.instagram_url || null
+        instagram_url: form.instagram_url || null,
+        ...(galleryUrls && { gallery: galleryUrls })
       }
 
       let result
@@ -110,10 +161,17 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
 
       if (result.error) throw result.error
 
+      // Fotos que se quitaron de la galería: se borran del almacenamiento
+      if (galleryUrls) {
+        const removed = (property?.gallery || []).filter((u) => !galleryUrls.includes(u))
+        if (removed.length) removeStoredImages(removed)
+      }
+
       onSuccess()
       onClose()
     } catch (err) {
       setError(err.message)
+      setGalleryBusy(null)
     } finally {
       setLoading(false)
     }
@@ -189,6 +247,56 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
                   </label>
                 )}
               </div>
+            </div>
+
+            {/* Galería */}
+            <div>
+              <div className="flex items-baseline justify-between mb-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  Galería de fotos {gallery.length > 0 && <span className="text-gray-400 font-normal">({gallery.length})</span>}
+                </label>
+                {galleryBusy && <span className="text-xs text-gray-500">{galleryBusy}</span>}
+              </div>
+              {galleryEnabled ? (
+                <>
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                    {gallery.map((it, i) => (
+                      <div key={it.key} className="relative aspect-square rounded-lg overflow-hidden bg-gray-100">
+                        <img src={it.preview} alt={`Foto ${i + 1}`} className="w-full h-full object-cover" />
+                        <span className="absolute top-1 left-1 bg-black/60 text-white text-[11px] px-1.5 rounded">{i + 1}</span>
+                        <button
+                          type="button"
+                          onClick={() => removeGalleryItem(i)}
+                          aria-label={`Quitar foto ${i + 1}`}
+                          className="absolute top-1 right-1 w-7 h-7 rounded-full bg-red-500 text-white flex items-center justify-center"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" /></svg>
+                        </button>
+                        <div className="absolute bottom-1 inset-x-1 flex justify-between">
+                          <button type="button" onClick={() => moveGalleryItem(i, -1)} disabled={i === 0} aria-label="Mover antes"
+                            className="w-7 h-7 rounded-full bg-white/90 text-gray-800 flex items-center justify-center disabled:opacity-0">‹</button>
+                          <button type="button" onClick={() => moveGalleryItem(i, 1)} disabled={i === gallery.length - 1} aria-label="Mover después"
+                            className="w-7 h-7 rounded-full bg-white/90 text-gray-800 flex items-center justify-center disabled:opacity-0">›</button>
+                        </div>
+                      </div>
+                    ))}
+                    {gallery.length < MAX_GALLERY && (
+                      <label className="aspect-square rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center text-gray-500 cursor-pointer hover:border-gray-400">
+                        <svg className="w-7 h-7 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeWidth={1.8} d="M12 5v14M5 12h14" /></svg>
+                        <span className="text-xs">Agregar fotos</span>
+                        <input type="file" accept="image/*" multiple onChange={handleGalleryAdd} className="hidden" disabled={!!galleryBusy} />
+                      </label>
+                    )}
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1.5">
+                    Puedes elegir varias a la vez. Se optimizan solas. Usa ‹ › para ordenarlas. La portada va aparte, arriba.
+                  </p>
+                </>
+              ) : (
+                <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+                  La galería se activa cuando se agregue la columna &quot;gallery&quot; en Supabase.
+                </p>
+              )}
             </div>
 
             {/* Título */}
@@ -399,10 +507,10 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
               </button>
               <button 
                 type="submit" 
-                disabled={loading || compressing}
+                disabled={loading || compressing || !!galleryBusy}
                 className="flex-1 px-6 h-12 bg-black text-white rounded-xl hover:bg-gray-800 disabled:opacity-50 font-medium"
               >
-                {loading ? 'Guardando...' : (isEditing ? 'Actualizar' : 'Crear')}
+                {loading ? (galleryBusy || 'Guardando...') : (isEditing ? 'Actualizar' : 'Crear')}
               </button>
             </div>
           </form>

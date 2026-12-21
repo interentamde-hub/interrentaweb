@@ -97,6 +97,11 @@ function placeOf(p) {
   return [p.subsector, p.sector].filter(Boolean).map(niceName).join(", ");
 }
 
+/** Portada + galería, sin repetidas (máx. 10 para Google). */
+export function photosOf(p) {
+  return [...new Set([p.cover_url, ...(p.gallery || [])].filter(Boolean))].slice(0, 10);
+}
+
 function priceText(p) {
   if (!p.price) return "";
   return formatCOP(p.price) + (p.contract_type === "venta" ? "" : "/mes");
@@ -125,7 +130,7 @@ export function propertySeo(p) {
     name: cleanTitle,
     url: `${SITE_URL}${path}`,
     description,
-    ...(p.cover_url && { image: p.cover_url }),
+    ...(photosOf(p).length && { image: photosOf(p) }),
     ...(p.created_at && { datePosted: p.created_at }),
     ...(p.price && {
       offers: {
@@ -187,6 +192,7 @@ export function propertyBody(p) {
 ${p.price ? `<p><strong>${p.contract_type === "venta" ? "Precio de venta" : "Canon mensual"}: ${esc(priceText(p))}</strong></p>` : ""}
 ${p.cover_url ? `<img src="${esc(p.cover_url)}" alt="${esc(`${p.title} – ${p.sector || "InterRenta"}`)}" width="1200" height="800" loading="lazy" />` : ""}
 ${facts.length ? `<ul>${facts.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+${photosOf(p).slice(1).map((src, i) => `<img src="${esc(src)}" alt="${esc(`${p.title} – foto ${i + 2}`)}" loading="lazy" />`).join("")}
 ${p.description ? `<h2>Sobre esta propiedad</h2><p>${esc(p.description)}</p>` : ""}
 <p>Código ${esc(p.code)}. <a href="${esc(wa)}">Agendar visita por WhatsApp</a> · ${PHONE_DISPLAY}</p>
 <p><a href="/">Ver más propiedades en el Oriente Antioqueño</a></p>

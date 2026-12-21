@@ -34,6 +34,17 @@ export async function uploadPropertyImage(file) {
   return { url, before, after }
 }
 
+/** Borra fotos del bucket a partir de sus URLs públicas (sin fallar si no se puede). */
+export async function removeStoredImages(urls) {
+  const paths = (urls || []).map(storagePathFromUrl).filter(Boolean)
+  if (!paths.length) return
+  try {
+    await supabase.storage.from(BUCKET).remove(paths)
+  } catch {
+    /* la política del bucket puede no permitir borrar: quedan huérfanas */
+  }
+}
+
 /** Portadas que vale la pena optimizar: subidas a nuestro bucket y no WebP. */
 export function needsOptimizing(property) {
   const path = storagePathFromUrl(property?.cover_url)
