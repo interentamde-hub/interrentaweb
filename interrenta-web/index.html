@@ -10,12 +10,27 @@
 
     <!-- ═══ App instalable (PWA): "Agregar a pantalla de inicio" en iOS y
          Android. Abre sin barra del navegador, con su ícono y nombre. ═════ -->
-    <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="InterRenta" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="application-name" content="InterRenta" />
+    <!-- El manifiesto se elige AQUÍ y no desde React: iOS y Android lo leen al
+         cargar y no vuelven a mirarlo. En el login/panel del admin se instala
+         la app "InterRenta Admin" (abre en el panel) en vez de la pública. -->
+    <script>
+      (function () {
+        var admin = /-ir8x7k2m9z(\/|$)/.test(location.pathname);
+        var link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = admin ? "/manifest-admin.webmanifest" : "/manifest.webmanifest";
+        document.head.appendChild(link);
+        if (!admin) return;
+        document.querySelector('meta[name="apple-mobile-web-app-title"]').content = "IR Admin";
+        document.querySelector('meta[name="application-name"]').content = "InterRenta Admin";
+        document.querySelector('link[rel="apple-touch-icon"]').href = "/icons/admin-apple-touch-icon.png";
+      })();
+    </script>
 
     <!-- Fondo y splash desde el primer byte: sin esto la pantalla queda en
          blanco mientras baja el JavaScript (~300 KB), que en datos móviles
