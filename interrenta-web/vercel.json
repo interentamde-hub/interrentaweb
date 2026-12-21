@@ -1,4 +1,22 @@
 {
+    "functions": {
+        "api/page.js": {
+            "includeFiles": "dist/index.html"
+        }
+    },
+    "trailingSlash": false,
+    "redirects": [
+        {
+            "source": "/perfil",
+            "destination": "/nosotros",
+            "permanent": true
+        },
+        {
+            "source": "/propiedades",
+            "destination": "/",
+            "permanent": false
+        }
+    ],
     "headers": [
         {
             "source": "/sw.js",
@@ -73,13 +91,12 @@
             "destination": "/api/page?tipo=municipio&slug=:slug"
         },
         {
-            "source": "/((?!api/|sitemap\\.xml|robots\\.txt|assets/|favicon\\.ico|sw\\.js|manifest\\.webmanifest|manifest-admin\\.webmanifest|icons/|video/).*)",
+            "source": "/(nosotros|panel-ir8x7k2m9z|admin-ir8x7k2m9z)",
             "destination": "/index.html"
+        },
+        {
+            "source": "/((?!api/|sitemap\\.xml|robots\\.txt|assets/|favicon\\.ico|sw\\.js|manifest\\.webmanifest|manifest-admin\\.webmanifest|icons/|video/|frames/).+)",
+            "destination": "/api/page?tipo=noexiste"
         }
-    ],
-    "functions": {
-        "api/page.js": {
-            "includeFiles": "dist/index.html"
-        }
-    }
+    ]
 }

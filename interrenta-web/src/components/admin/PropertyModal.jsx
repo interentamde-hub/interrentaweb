@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { uploadBlob, removeStoredImages } from '../../services/propertyImages'
 import { compressImage, formatBytes } from '../../lib/compressImage'
+import { suggestTitles } from '../../services/titles'
 import { createProperty, updateProperty } from '../../services/property.service'
 
 const initialForm = {
@@ -33,6 +34,8 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
   const [compressing, setCompressing] = useState(false)
   const [gallery, setGallery] = useState([])
   const [galleryBusy, setGalleryBusy] = useState(null) // texto de progreso
+  const [titleBusy, setTitleBusy] = useState(false)
+  const [titleError, setTitleError] = useState(null)
   const [preview, setPreview] = useState(property?.cover_url || null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -80,6 +83,19 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
       setImage(await compressImage(file))
     } finally {
       setCompressing(false)
+    }
+  }
+
+  const handleSuggestTitle = async () => {
+    setTitleBusy(true)
+    setTitleError(null)
+    try {
+      const { titles } = await suggestTitles([{ ...form, code: property?.code || 'NUEVA' }])
+      if (titles[0]?.title) setForm((prev) => ({ ...prev, title: titles[0].title }))
+    } catch (err) {
+      setTitleError(err.message)
+    } finally {
+      setTitleBusy(false)
     }
   }
 
@@ -301,7 +317,17 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
 
             {/* Título */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Título *</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-sm font-medium text-gray-700">Título *</label>
+                <button
+                  type="button"
+                  onClick={handleSuggestTitle}
+                  disabled={titleBusy}
+                  className="inline-flex items-center gap-1 text-sm font-medium text-amber-600 hover:text-amber-700 disabled:opacity-50"
+                >
+                  ✨ {titleBusy ? 'Pensando…' : 'Sugerir'}
+                </button>
+              </div>
               <input
                 type="text"
                 name="title"
@@ -309,8 +335,15 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
                 onChange={handleChange}
                 required
                 className="w-full px-4 py-3 sm:py-2.5 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent"
-                placeholder="Ej: Apartamento moderno en El Poblado"
+                placeholder="Ej: Apartamento con terraza en Sajonia, Rionegro"
               />
+              {titleError ? (
+                <p className="text-xs text-red-600 mt-1">{titleError}</p>
+              ) : (
+                <p className="text-xs text-gray-500 mt-1">
+                  Tipo + lo mejor que tiene + sector. Llena primero los datos y la descripción para que la sugerencia sea mejor.
+                </p>
+              )}
             </div>
 
             {/* Descripción */}

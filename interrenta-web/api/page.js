@@ -91,6 +91,17 @@ export default async function handler(req, res) {
       return send(res, 200, renderHtml(template, propertySeo(property), propertyBody(property)));
     }
 
+    // Rutas que no existen: 404 de verdad (antes respondían 200 y Google las
+    // marcaba como "soft 404"). React muestra igual su página de no encontrado.
+    if (tipo === "noexiste") {
+      const html = renderHtml(template, {
+        title: "Página no encontrada | InterRenta",
+        description: "Esta página no existe. Mira las propiedades de InterRenta en el Oriente Antioqueño.",
+        path: "/",
+      }).replace("</head>", '    <meta name="robots" content="noindex" />\n  </head>');
+      return send(res, 404, html);
+    }
+
     if (tipo === "municipio" && municipioSeo(slug)) {
       const all = await supabaseGet("select=code,title,price,contract_type,property_type,sector,subsector,status&status=neq.no_disponible&order=created_at.desc");
       const list = all.filter((p) => inMunicipio(slug, p));

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
-import { LogOut, Plus, Search, Pencil, Trash2, QrCode, X, ImageDown } from 'lucide-react'
+import { LogOut, Plus, Search, Pencil, Trash2, QrCode, X, ImageDown, Sparkles } from 'lucide-react'
 import useAdminAppManifest from '../hooks/useAdminAppManifest'
 import { getAllProperties, deleteProperty, updateProperty } from '../services/property.service'
 import { supabase } from '../services/supabase'
 import AvailabilityDot from '../components/ui/AvailabilityDot'
 import PropertyModal from '../components/admin/PropertyModal'
+import TitlesReview from '../components/admin/TitlesReview'
 import { downloadPropertyQrImage } from '../lib/propertyQrImage'
 import { needsOptimizing, optimizeExistingCovers, removeStoredImages } from '../services/propertyImages'
 import { formatBytes } from '../lib/compressImage'
@@ -39,6 +40,7 @@ export default function AdminDashboard() {
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('todas')
   const [optimizing, setOptimizing] = useState(null) // { done, total, saved, current }
+  const [titlesOpen, setTitlesOpen] = useState(false)
   const navigate = useNavigate()
   useAdminAppManifest()
 
@@ -159,6 +161,13 @@ export default function AdminDashboard() {
             <p className="text-xs text-gray-500">{properties.length} propiedades</p>
           </div>
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => setTitlesOpen(true)}
+              disabled={!properties.length}
+              className="inline-flex items-center gap-1.5 h-10 px-3 rounded-xl text-sm font-medium border border-gray-300 text-gray-800 hover:bg-gray-50 disabled:opacity-40"
+            >
+              <Sparkles size={16} className="text-amber-500" /> Títulos
+            </button>
             <button
               onClick={handleNewProperty}
               className="hidden sm:inline-flex items-center gap-1.5 bg-black text-white px-4 h-10 rounded-xl hover:bg-gray-800 transition-colors text-sm font-medium"
@@ -405,6 +414,14 @@ export default function AdminDashboard() {
             </p>
           </div>
         </div>
+      )}
+
+      {titlesOpen && (
+        <TitlesReview
+          properties={properties}
+          onClose={() => setTitlesOpen(false)}
+          onApplied={() => { setTitlesOpen(false); loadProperties() }}
+        />
       )}
 
       <PropertyModal
