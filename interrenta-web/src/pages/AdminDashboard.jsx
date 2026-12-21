@@ -8,6 +8,11 @@ import AvailabilityDot from '../components/ui/AvailabilityDot'
 import PropertyModal from '../components/admin/PropertyModal'
 import { downloadPropertyQrImage } from '../lib/propertyQrImage'
 
+const QR_VARIANTS = [
+  { id: 'clara', label: 'QR clara', hint: 'fondo blanco' },
+  { id: 'banda', label: 'QR banda', hint: 'con franja oscura' },
+]
+
 export default function AdminDashboard() {
   const [properties, setProperties] = useState([])
   const [loading, setLoading] = useState(true)
@@ -41,10 +46,10 @@ export default function AdminDashboard() {
     }
   }
 
-  const handleQrImage = async (property) => {
-    setQrBusy(property.id)
+  const handleQrImage = async (property, variant) => {
+    setQrBusy(`${property.id}:${variant}`)
     try {
-      await downloadPropertyQrImage(property)
+      await downloadPropertyQrImage(property, { variant })
     } catch (err) {
       alert(`No se pudo generar la imagen QR: ${err.message}`)
     } finally {
@@ -161,14 +166,17 @@ export default function AdminDashboard() {
               </div>
 
               <div className="flex gap-2 ml-6">
-                <button
-                  onClick={() => handleQrImage(property)}
-                  disabled={!property.code || qrBusy === property.id}
-                  title={property.code ? `Descargar imagen QR de ${property.code} para imprimir` : 'La propiedad no tiene código'}
-                  className="text-gray-800 hover:text-black text-sm font-medium px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  {qrBusy === property.id ? 'Generando…' : 'Imagen QR'}
-                </button>
+                {QR_VARIANTS.map(({ id, label, hint }) => (
+                  <button
+                    key={id}
+                    onClick={() => handleQrImage(property, id)}
+                    disabled={!property.code || qrBusy !== null}
+                    title={property.code ? `Descargar tarjeta QR ${hint} de ${property.code} para imprimir` : 'La propiedad no tiene código'}
+                    className="text-gray-800 hover:text-black text-sm font-medium px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+                  >
+                    {qrBusy === `${property.id}:${id}` ? 'Generando…' : label}
+                  </button>
+                ))}
                 <button 
                   onClick={() => handleEdit(property)}
                   className="text-blue-600 hover:text-blue-800 text-sm font-medium px-3 py-2 rounded-lg hover:bg-blue-50 transition-colors"
