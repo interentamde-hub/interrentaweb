@@ -48,16 +48,6 @@ const loadImage = (src) =>
     img.src = src
   })
 
-const roundRect = (ctx, x, y, w, h, r) => {
-  ctx.beginPath()
-  ctx.moveTo(x + r, y)
-  ctx.arcTo(x + w, y, x + w, y + h, r)
-  ctx.arcTo(x + w, y + h, x, y + h, r)
-  ctx.arcTo(x, y + h, x, y, r)
-  ctx.arcTo(x, y, x + w, y, r)
-  ctx.closePath()
-}
-
 /** Texto con espaciado entre letras. align: 'left' | 'center'. Devuelve el ancho. */
 const spaced = (ctx, text, x, y, spacing, align = 'left') => {
   const chars = [...text]
