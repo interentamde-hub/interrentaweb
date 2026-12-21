@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
+import useAdminAppManifest from '../hooks/useAdminAppManifest'
 import { getAllProperties, deleteProperty, updateProperty } from '../services/property.service'
 import { supabase } from '../services/supabase'
 import AvailabilityDot from '../components/ui/AvailabilityDot'
@@ -14,6 +15,7 @@ export default function AdminDashboard() {
   const [editingProperty, setEditingProperty] = useState(null)
   const [qrBusy, setQrBusy] = useState(null)
   const navigate = useNavigate()
+  useAdminAppManifest()
 
   useEffect(() => {
     loadProperties()

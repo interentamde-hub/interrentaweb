@@ -3,7 +3,7 @@
 //   sin conexión, la última copia guardada.
 // - /assets, /frames e /icons: llevan hash o no cambian, se sirven de caché.
 // - /api y otros dominios (Supabase, Google Fonts) no se tocan.
-const VERSION = 'v1'
+const VERSION = 'v2'
 const SHELL = `interrenta-shell-${VERSION}`
 const STATIC = `interrenta-static-${VERSION}`
 
@@ -27,6 +27,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return
   const url = new URL(request.url)
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return
+  // Video: Safari lo pide por rangos (Range) y una respuesta de caché lo rompe.
+  if (url.pathname.startsWith('/video/') || request.headers.has('range')) return
 
   // Navegación: red primero, caché si no hay conexión.
   if (request.mode === 'navigate') {

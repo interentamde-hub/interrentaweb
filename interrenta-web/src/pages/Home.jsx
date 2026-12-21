@@ -178,7 +178,7 @@ export default function Home() {
       {/* ═══════════════════════════════════════════════════════════════════
           SECCIÓN 1 — HERO
           Desktop/panorámico: scrollytelling de 215 frames (~9 900 px).
-          Móvil/vertical: hero estático con el primer frame.
+          Móvil/vertical: el mismo recorrido como video en bucle.
       ════════════════════════════════════════════════════════════════════ */}
       <CinematicHero logoSrc={logoImage} />
 

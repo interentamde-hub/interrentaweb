@@ -6,7 +6,8 @@
  * SOLO DESKTOP / PANTALLAS PANORÁMICAS:
  *   - El clip es 16:9; en viewports angostos o verticales (móvil, tablet
  *     vertical) el recorte de `cover` destruye la composición. Ahí se
- *     renderiza <StaticHero>: primer frame fijo + entrada animada del texto.
+ *     renderiza <StaticHero>: el recorrido como video vertical en bucle
+ *     (primer frame fijo mientras carga) + entrada animada del texto.
  *   - La decisión se toma UNA VEZ al montar (igual que antes con isMobile):
  *     width >= 768 y aspecto >= 4:3.
  *
@@ -38,6 +39,12 @@ const FRAME_URLS = Array.from(
   { length: FRAMES_TOTAL },
   (_, i) => `/frames/desktop/frame_${String(i + 1).padStart(4, "0")}.webp`,
 );
+
+// Móvil: los mismos frames como MP4 vertical (recorte 9:16 al centro, 24 fps,
+// ~840 KB). Generado con:
+// ffmpeg -framerate 24 -i frame_%04d.webp -vf "crop=ih*9/16:ih,format=yuv420p"
+//        -c:v libx264 -crf 24 -movflags +faststart -an hero-mobile.mp4
+const HERO_VIDEO = "/video/hero-mobile.mp4";
 
 // El clip es 16:9 → solo viewports anchos. Tablet/móvil vertical usa StaticHero.
 const supportsCinematic = () =>
@@ -149,12 +156,26 @@ function SkipButton({ label, immediate, buttonRef, className = "", style }) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Hero ESTÁTICO — móvil y pantallas verticales (sin scrollytelling)
+// Hero MÓVIL — pantallas verticales: video en bucle (sin scrollytelling)
 // ─────────────────────────────────────────────────────────────────────────────
 function StaticHero({ logoSrc }) {
   const titleRef = useRef(null);
   const ruleRef  = useRef(null);
   const subRef   = useRef(null);
+  const videoRef = useRef(null);
+  const [playing, setPlaying] = useState(false);
+
+  // Video del recorrido en bucle (en móvil no hay scroll que lo mueva).
+  // Se omite con "reducir movimiento" o ahorro de datos; si el navegador
+  // bloquea el autoplay (p. ej. iOS en modo de bajo consumo) queda el frame fijo.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || navigator.connection?.saveData) return;
+    v.src = HERO_VIDEO;
+    v.play().catch(() => {});
+  }, []);
 
   useEffect(() => {
     const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
@@ -197,6 +218,27 @@ function StaticHero({ logoSrc }) {
           height: "100%",
           objectFit: "cover",
           objectPosition: "center",
+        }}
+      />
+      {/* Encima del frame fijo; aparece cuando de verdad está reproduciendo */}
+      <video
+        ref={videoRef}
+        muted
+        loop
+        playsInline
+        autoPlay
+        preload="none"
+        aria-hidden="true"
+        onPlaying={() => setPlaying(true)}
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          objectPosition: "center",
+          opacity: playing ? 1 : 0,
+          transition: "opacity 0.6s ease",
         }}
       />
 

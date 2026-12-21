@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
+import useAdminAppManifest from '../hooks/useAdminAppManifest'
 import { supabase } from '../services/supabase'
 
 const SECRET_CODE = import.meta.env.VITE_ADMIN_SECRET_CODE
@@ -13,6 +14,7 @@ export default function AdminLogin() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const navigate = useNavigate()
+  useAdminAppManifest()
 
   const handleCodeSubmit = (e) => {
     e.preventDefault()
