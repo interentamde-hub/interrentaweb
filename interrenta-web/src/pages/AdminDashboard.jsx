@@ -5,12 +5,14 @@ import { getAllProperties, deleteProperty, updateProperty } from '../services/pr
 import { supabase } from '../services/supabase'
 import AvailabilityDot from '../components/ui/AvailabilityDot'
 import PropertyModal from '../components/admin/PropertyModal'
+import { downloadPropertyQrImage } from '../lib/propertyQrImage'
 
 export default function AdminDashboard() {
   const [properties, setProperties] = useState([])
   const [loading, setLoading] = useState(true)
   const [modalOpen, setModalOpen] = useState(false)
   const [editingProperty, setEditingProperty] = useState(null)
+  const [qrBusy, setQrBusy] = useState(null)
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -34,6 +36,17 @@ export default function AdminDashboard() {
     const { error } = await deleteProperty(id)
     if (!error) {
       setProperties(properties.filter(p => p.id !== id))
+    }
+  }
+
+  const handleQrImage = async (property) => {
+    setQrBusy(property.id)
+    try {
+      await downloadPropertyQrImage(property)
+    } catch (err) {
+      alert(`No se pudo generar la imagen QR: ${err.message}`)
+    } finally {
+      setQrBusy(null)
     }
   }
 
@@ -146,6 +159,14 @@ export default function AdminDashboard() {
               </div>
 
               <div className="flex gap-2 ml-6">
+                <button
+                  onClick={() => handleQrImage(property)}
+                  disabled={!property.code || qrBusy === property.id}
+                  title={property.code ? `Descargar imagen QR de ${property.code} para imprimir` : 'La propiedad no tiene código'}
+                  className="text-gray-800 hover:text-black text-sm font-medium px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  {qrBusy === property.id ? 'Generando…' : 'Imagen QR'}
+                </button>
                 <button 
                   onClick={() => handleEdit(property)}
                   className="text-blue-600 hover:text-blue-800 text-sm font-medium px-3 py-2 rounded-lg hover:bg-blue-50 transition-colors"
