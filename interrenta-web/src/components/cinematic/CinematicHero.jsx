@@ -166,15 +166,30 @@ function StaticHero({ logoSrc }) {
   const [playing, setPlaying] = useState(false);
 
   // Video del recorrido en bucle (en móvil no hay scroll que lo mueva).
-  // Se omite con "reducir movimiento" o ahorro de datos; si el navegador
-  // bloquea el autoplay (p. ej. iOS en modo de bajo consumo) queda el frame fijo.
+  // iOS solo hace autoplay si el <video> tiene los ATRIBUTOS muted y
+  // playsinline en el DOM, y React no escribe `muted` como atributo: se
+  // ponen a mano. Si aun así se bloquea (iOS en modo de bajo consumo), se
+  // reintenta con el primer toque o scroll del usuario.
+  // Con "reducir movimiento" activado se queda el frame fijo.
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce || navigator.connection?.saveData) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    v.muted = true;
+    v.defaultMuted = true;
+    v.setAttribute("muted", "");
+    v.setAttribute("playsinline", "");
+    v.setAttribute("webkit-playsinline", "");
     v.src = HERO_VIDEO;
-    v.play().catch(() => {});
+
+    const events = ["touchstart", "touchend", "scroll", "click"];
+    const stop = () => events.forEach((e) => window.removeEventListener(e, retry));
+    const tryPlay = () => v.play().then(stop, () => {});
+    const retry = () => { if (v.paused) tryPlay(); };
+    events.forEach((e) => window.addEventListener(e, retry, { passive: true }));
+    tryPlay();
+    return stop;
   }, []);
 
   useEffect(() => {
@@ -227,7 +242,7 @@ function StaticHero({ logoSrc }) {
         loop
         playsInline
         autoPlay
-        preload="none"
+        preload="auto"
         aria-hidden="true"
         onPlaying={() => setPlaying(true)}
         style={{
