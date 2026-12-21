@@ -3,14 +3,23 @@
         {
             "source": "/sw.js",
             "headers": [
-                { "key": "Cache-Control", "value": "no-cache" },
-                { "key": "Content-Type", "value": "application/javascript; charset=utf-8" }
+                {
+                    "key": "Cache-Control",
+                    "value": "no-cache"
+                },
+                {
+                    "key": "Content-Type",
+                    "value": "application/javascript; charset=utf-8"
+                }
             ]
         },
         {
             "source": "/(manifest|manifest-admin).webmanifest",
             "headers": [
-                { "key": "Content-Type", "value": "application/manifest+json; charset=utf-8" }
+                {
+                    "key": "Content-Type",
+                    "value": "application/manifest+json; charset=utf-8"
+                }
             ]
         },
         {
@@ -56,8 +65,21 @@
             "destination": "/api/sitemap"
         },
         {
+            "source": "/propiedades/:code",
+            "destination": "/api/page?tipo=propiedad&code=:code"
+        },
+        {
+            "source": "/:slug(rionegro|envigado|el-retiro|san-vicente)",
+            "destination": "/api/page?tipo=municipio&slug=:slug"
+        },
+        {
             "source": "/((?!api/|sitemap\\.xml|robots\\.txt|assets/|favicon\\.ico|sw\\.js|manifest\\.webmanifest|manifest-admin\\.webmanifest|icons/|video/).*)",
             "destination": "/index.html"
         }
-    ]
+    ],
+    "functions": {
+        "api/page.js": {
+            "includeFiles": "dist/index.html"
+        }
+    }
 }

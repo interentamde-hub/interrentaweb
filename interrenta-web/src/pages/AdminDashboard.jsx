@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
-import { LogOut, Plus, Search, Pencil, Trash2, QrCode, X } from 'lucide-react'
+import { LogOut, Plus, Search, Pencil, Trash2, QrCode, X, ImageDown } from 'lucide-react'
 import useAdminAppManifest from '../hooks/useAdminAppManifest'
 import { getAllProperties, deleteProperty, updateProperty } from '../services/property.service'
 import { supabase } from '../services/supabase'
 import AvailabilityDot from '../components/ui/AvailabilityDot'
 import PropertyModal from '../components/admin/PropertyModal'
 import { downloadPropertyQrImage } from '../lib/propertyQrImage'
+import { needsOptimizing, optimizeExistingCovers } from '../services/propertyImages'
+import { formatBytes } from '../lib/compressImage'
 
 const QR_VARIANTS = [
   { id: 'clara', label: 'Tarjeta clara', hint: 'Fondo blanco, marco dorado. Gasta poca tinta.' },
@@ -36,6 +38,7 @@ export default function AdminDashboard() {
   const [qrBusy, setQrBusy] = useState(null)
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('todas')
+  const [optimizing, setOptimizing] = useState(null) // { done, total, saved, current }
   const navigate = useNavigate()
   useAdminAppManifest()
 
@@ -93,6 +96,23 @@ export default function AdminDashboard() {
       setProperties((list) => list.map((p) => (p.id === id ? { ...p, status: newStatus } : p)))
     } else {
       alert(`No se pudo cambiar el estado: ${error.message}`)
+    }
+  }
+
+  const heavyPhotos = useMemo(() => properties.filter(needsOptimizing).length, [properties])
+
+  const handleOptimizePhotos = async () => {
+    if (!confirm(`Se van a recomprimir ${heavyPhotos} fotos de portada para que la web cargue más rápido y ocupen menos espacio. Se ven igual. Deja esta pantalla abierta hasta que termine. ¿Continuar?`)) return
+    setOptimizing({ done: 0, total: heavyPhotos, saved: 0, current: null })
+    try {
+      const { total, saved, failed } = await optimizeExistingCovers(properties, setOptimizing)
+      await loadProperties()
+      alert(
+        `Listo: ${total - failed.length} de ${total} fotos optimizadas, se ahorraron ${formatBytes(saved)}.` +
+        (failed.length ? `\n\nNo se pudieron optimizar:\n${failed.join('\n')}` : '')
+      )
+    } finally {
+      setOptimizing(null)
     }
   }
 
@@ -195,6 +215,31 @@ export default function AdminDashboard() {
 
       {/* ── Lista ─────────────────────────────────────────────────────── */}
       <main className="max-w-5xl mx-auto px-4 py-4 sm:py-6">
+        {/* Portadas subidas sin comprimir: una sola vez, con la sesión del admin */}
+        {(heavyPhotos > 0 || optimizing) && (
+          <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="flex-1 text-sm text-amber-900">
+              {optimizing ? (
+                <>
+                  <p className="font-medium">Optimizando fotos… {optimizing.done} de {optimizing.total}</p>
+                  <p className="text-amber-800/80">Ahorrado hasta ahora: {formatBytes(optimizing.saved)}. No cierres esta pantalla.</p>
+                </>
+              ) : (
+                <>
+                  <p className="font-medium">{heavyPhotos} {heavyPhotos === 1 ? 'foto de portada pesa' : 'fotos de portada pesan'} más de lo necesario</p>
+                  <p className="text-amber-800/80">Optimizarlas hace que la web cargue más rápido y ocupa menos espacio en Supabase. Se ven igual.</p>
+                </>
+              )}
+            </div>
+            <button
+              onClick={handleOptimizePhotos}
+              disabled={!!optimizing}
+              className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-amber-500 text-white font-medium text-sm disabled:opacity-60"
+            >
+              <ImageDown size={18} /> {optimizing ? 'Optimizando…' : 'Optimizar fotos'}
+            </button>
+          </div>
+        )}
         <div className="grid gap-3 sm:gap-4">
           {visible.map((property) => (
             <article

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
-import { supabase } from '../../services/supabase'
+import { uploadBlob } from '../../services/propertyImages'
+import { compressImage, formatBytes } from '../../lib/compressImage'
 import { createProperty, updateProperty } from '../../services/property.service'
 
 const initialForm = {
@@ -20,7 +21,9 @@ const initialForm = {
 
 export default function PropertyModal({ isOpen, onClose, onSuccess, property = null }) {
   const [form, setForm] = useState(property || initialForm)
+  // Foto nueva ya comprimida: { blob, ext, before, after, compressed }
   const [image, setImage] = useState(null)
+  const [compressing, setCompressing] = useState(false)
   const [preview, setPreview] = useState(property?.cover_url || null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -55,30 +58,18 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
     setForm(prev => ({ ...prev, [name]: value }))
   }
 
-  const handleImageChange = (e) => {
+  // Se comprime al elegirla (no al guardar) para mostrar cuánto se ahorró
+  const handleImageChange = async (e) => {
     const file = e.target.files[0]
-    if (file) {
-      setImage(file)
-      setPreview(URL.createObjectURL(file))
+    e.target.value = ''
+    if (!file) return
+    setCompressing(true)
+    setPreview(URL.createObjectURL(file))
+    try {
+      setImage(await compressImage(file))
+    } finally {
+      setCompressing(false)
     }
-  }
-
-  const uploadImage = async (file) => {
-    const fileExt = file.name.split('.').pop()
-    const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`
-    const filePath = `properties/${fileName}`
-
-    const { error } = await supabase.storage
-      .from('images')
-      .upload(filePath, file)
-
-    if (error) throw error
-
-    const { data } = supabase.storage
-      .from('images')
-      .getPublicUrl(filePath)
-
-    return data.publicUrl
   }
 
   const handleSubmit = async (e) => {
@@ -90,7 +81,7 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
       let cover_url = form.cover_url || null
 
       if (image) {
-        cover_url = await uploadImage(image)
+        cover_url = await uploadBlob(image.blob, image.ext)
       }
 
       const propertyData = {
@@ -171,6 +162,13 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
                 {preview ? (
                   <div className="relative">
                     <img src={preview} alt="Preview" className="w-full h-48 sm:h-40 object-cover rounded-lg" />
+                    {(compressing || image?.compressed) && (
+                      <p className="mt-2 text-xs text-gray-500">
+                        {compressing
+                          ? 'Optimizando foto…'
+                          : `Foto optimizada: ${formatBytes(image.before)} → ${formatBytes(image.after)}`}
+                      </p>
+                    )}
                     <button
                       type="button"
                       onClick={() => { setImage(null); setPreview(null); setForm(p => ({...p, cover_url: null})) }}
@@ -401,7 +399,7 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
               </button>
               <button 
                 type="submit" 
-                disabled={loading}
+                disabled={loading || compressing}
                 className="flex-1 px-6 h-12 bg-black text-white rounded-xl hover:bg-gray-800 disabled:opacity-50 font-medium"
               >
                 {loading ? 'Guardando...' : (isEditing ? 'Actualizar' : 'Crear')}
