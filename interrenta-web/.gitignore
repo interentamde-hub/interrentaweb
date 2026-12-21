@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Variables de entorno (los valores de producción viven en Vercel)
+.env
+.env.*
+!.env.example

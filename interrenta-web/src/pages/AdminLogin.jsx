@@ -53,11 +53,11 @@ export default function AdminLogin() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="min-h-[100dvh] flex items-center justify-center bg-gray-50 px-4">
       <Helmet>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
-      <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
+      <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-8 w-full max-w-md">
         <h1 className="text-2xl font-semibold text-center mb-2">
           Panel Administrativo
         </h1>
@@ -75,7 +75,9 @@ export default function AdminLogin() {
               <input
                 type="password"
                 placeholder="Ingresa el código secreto"
-                className="w-full border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black"
+                autoComplete="off"
+                autoFocus
+                className="w-full border rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-black"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 required
@@ -101,7 +103,9 @@ export default function AdminLogin() {
             <input
               type="email"
               placeholder="Correo"
-              className="w-full border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black"
+              autoComplete="username"
+              autoCapitalize="none"
+              className="w-full border rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-black"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -110,7 +114,8 @@ export default function AdminLogin() {
             <input
               type="password"
               placeholder="Contraseña"
-              className="w-full border rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-black"
+              autoComplete="current-password"
+              className="w-full border rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-black"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required

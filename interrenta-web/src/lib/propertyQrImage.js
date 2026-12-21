@@ -240,10 +240,26 @@ export async function createPropertyQrImage(property, { variant = 'clara' } = {}
 /** Genera la imagen y la descarga como InterRenta-QR-<código>-<variante>.png */
 export async function downloadPropertyQrImage(property, options = {}) {
   const blob = await createPropertyQrImage(property, options)
+  const name = `InterRenta-QR-${property.code}-${options.variant || 'clara'}.png`
+
+  // En el celular, el menú de compartir deja "Guardar imagen", imprimir o
+  // mandarla por WhatsApp; la descarga directa en iOS es incómoda.
+  const file = new File([blob], name, { type: 'image/png' })
+  const touch = window.matchMedia('(pointer: coarse)').matches
+  if (touch && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: `Tarjeta QR ${property.code}` })
+      return
+    } catch (err) {
+      if (err?.name === 'AbortError') return // el usuario cerró el menú
+      // Si el navegador no deja compartir, sigue con la descarga normal.
+    }
+  }
+
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `InterRenta-QR-${property.code}-${options.variant || 'clara'}.png`
+  a.download = name
   document.body.appendChild(a)
   a.click()
   a.remove()

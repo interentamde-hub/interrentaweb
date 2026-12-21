@@ -131,17 +131,17 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto">
+    <div className="fixed inset-0 z-50 sm:overflow-y-auto">
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose}></div>
       
-      <div className="flex min-h-full items-center justify-center p-4">
-        <div className="relative bg-white rounded-2xl w-full max-w-2xl shadow-xl max-h-[90vh] overflow-hidden">
+      <div className="flex min-h-full items-stretch sm:items-center justify-center sm:p-4">
+        <div className="relative bg-white w-full sm:max-w-2xl sm:rounded-2xl shadow-xl h-[100dvh] sm:h-auto sm:max-h-[90vh] flex flex-col overflow-hidden">
           {/* Header */}
-          <div className="sticky top-0 bg-white border-b px-6 py-4 flex justify-between items-center rounded-t-2xl z-10">
-            <h2 className="text-xl font-semibold">
+          <div className="shrink-0 bg-white border-b px-4 sm:px-6 py-3 sm:py-4 flex justify-between items-center sm:rounded-t-2xl z-10" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}>
+            <h2 className="text-lg sm:text-xl font-semibold">
               {isEditing ? 'Editar Propiedad' : 'Nueva Propiedad'}
             </h2>
-            <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+            <button type="button" onClick={onClose} aria-label="Cerrar" className="w-10 h-10 -mr-2 flex items-center justify-center rounded-full text-gray-500 hover:text-gray-700 hover:bg-gray-100">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -149,7 +149,8 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
           </div>
 
           {/* Form con scroll */}
-          <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto max-h-[calc(90vh-80px)]">
+          <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col">
+            <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-5">
             {/* Código generado (solo lectura si está editando) */}
             {isEditing && property.code && (
               <div>
@@ -158,7 +159,7 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
                   type="text"
                   value={property.code}
                   disabled
-                  className="w-full px-4 py-2.5 border border-gray-200 rounded-xl bg-gray-50 text-gray-500"
+                  className="w-full px-4 py-3 sm:py-2.5 text-base border border-gray-200 rounded-xl bg-gray-50 text-gray-500"
                 />
               </div>
             )}
@@ -169,11 +170,11 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
               <div className="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center hover:border-gray-400 transition-colors">
                 {preview ? (
                   <div className="relative">
-                    <img src={preview} alt="Preview" className="w-full h-40 object-cover rounded-lg" />
+                    <img src={preview} alt="Preview" className="w-full h-48 sm:h-40 object-cover rounded-lg" />
                     <button
                       type="button"
                       onClick={() => { setImage(null); setPreview(null); setForm(p => ({...p, cover_url: null})) }}
-                      className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1"
+                      aria-label="Quitar imagen" className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-2"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -185,7 +186,7 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
                     <svg className="w-10 h-10 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
-                    <span className="text-sm text-gray-500">Click para subir imagen</span>
+                    <span className="text-sm text-gray-500">Toca para subir una foto</span>
                     <input type="file" accept="image/*" onChange={handleImageChange} className="hidden" />
                   </label>
                 )}
@@ -201,7 +202,7 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
                 value={form.title}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent"
+                className="w-full px-4 py-3 sm:py-2.5 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent"
                 placeholder="Ej: Apartamento moderno en El Poblado"
               />
             </div>
@@ -214,22 +215,23 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
                 value={form.description}
                 onChange={handleChange}
                 rows={3}
-                className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent resize-none"
+                className="w-full px-4 py-3 sm:py-2.5 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent resize-none"
                 placeholder="Describe la propiedad..."
               />
             </div>
 
             {/* Grid de campos */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Precio *</label>
                 <input
                   type="number"
+                  inputMode="numeric"
                   name="price"
                   value={form.price}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent"
+                  className="w-full px-4 py-3 sm:py-2.5 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent"
                 />
               </div>
 
@@ -239,7 +241,7 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
                   name="contract_type"
                   value={form.contract_type}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent"
+                  className="w-full px-4 py-3 sm:py-2.5 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent"
                 >
                   <option value="arriendo">Arriendo</option>
                   <option value="venta">Venta</option>
@@ -252,7 +254,7 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
                   name="property_type"
                   value={form.property_type}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent"
+                  className="w-full px-4 py-3 sm:py-2.5 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent"
                 >
                   <option value="apartamento">Apartamento</option>
                   <option value="casa">Casa</option>
@@ -270,7 +272,7 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
                   name="status"
                   value={form.status}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent"
+                  className="w-full px-4 py-3 sm:py-2.5 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent"
                 >
                   <option value="disponible">Disponible</option>
                   <option value="reservado">Reservado</option>
@@ -286,7 +288,7 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
                   value={form.sector} 
                   onChange={handleChange}
                   placeholder="Ej: Rionegro"
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent" 
+                  className="w-full px-4 py-3 sm:py-2.5 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent" 
                 />
               </div>
 
@@ -298,7 +300,7 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
                   value={form.subsector} 
                   onChange={handleChange}
                   placeholder="Ej: Llanogrande"
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent" 
+                  className="w-full px-4 py-3 sm:py-2.5 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent" 
                 />
               </div>
 
@@ -306,10 +308,11 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
                 <label className="block text-sm font-medium text-gray-700 mb-1">Habitaciones</label>
                 <input 
                   type="number" 
+                  inputMode="numeric" 
                   name="bedrooms" 
                   value={form.bedrooms} 
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent" 
+                  className="w-full px-4 py-3 sm:py-2.5 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent" 
                 />
               </div>
 
@@ -317,10 +320,11 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
                 <label className="block text-sm font-medium text-gray-700 mb-1">Baños</label>
                 <input 
                   type="number" 
+                  inputMode="numeric" 
                   name="bathrooms" 
                   value={form.bathrooms} 
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent" 
+                  className="w-full px-4 py-3 sm:py-2.5 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent" 
                 />
               </div>
 
@@ -328,10 +332,12 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
                 <label className="block text-sm font-medium text-gray-700 mb-1">Área (m²)</label>
                 <input 
                   type="number" 
+                  inputMode="decimal" 
+                  step="any" 
                   name="area" 
                   value={form.area} 
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent" 
+                  className="w-full px-4 py-3 sm:py-2.5 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent" 
                 />
               </div>
 
@@ -343,7 +349,7 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
                   value={form.address} 
                   onChange={handleChange}
                   placeholder="Dirección completa"
-                  className="w-full px-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent" 
+                  className="w-full px-4 py-3 sm:py-2.5 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent" 
                 />
               </div>
             </div>
@@ -365,7 +371,7 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
                   value={form.instagram_url}
                   onChange={handleChange}
                   placeholder="https://www.instagram.com/p/..."
-                  className="w-full pl-12 pr-4 py-2.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent"
+                  className="w-full pl-12 pr-4 py-3 sm:py-2.5 text-base border border-gray-300 rounded-xl focus:ring-2 focus:ring-black focus:border-transparent"
                 />
               </div>
               <p className="text-xs text-gray-500 mt-1">
@@ -379,19 +385,24 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
               </div>
             )}
 
-            {/* Botones */}
-            <div className="flex gap-3 pt-2">
+            </div>
+
+            {/* Botones: fijos abajo, fuera del área con scroll */}
+            <div
+              className="shrink-0 border-t bg-white px-4 sm:px-6 pt-3 flex gap-3"
+              style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+            >
               <button 
                 type="button" 
                 onClick={onClose}
-                className="flex-1 px-6 py-2.5 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50"
+                className="flex-1 px-6 py-3 sm:py-2.5 text-base border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50"
               >
                 Cancelar
               </button>
               <button 
                 type="submit" 
                 disabled={loading}
-                className="flex-1 px-6 py-2.5 bg-black text-white rounded-xl hover:bg-gray-800 disabled:opacity-50"
+                className="flex-1 px-6 h-12 bg-black text-white rounded-xl hover:bg-gray-800 disabled:opacity-50 font-medium"
               >
                 {loading ? 'Guardando...' : (isEditing ? 'Actualizar' : 'Crear')}
               </button>
