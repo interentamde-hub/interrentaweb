@@ -21,7 +21,6 @@
  */
 
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
-import GoldSparkles from "../seasonal/GoldSparkles";
 import { SEASON } from "../../lib/season";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -120,24 +119,35 @@ function drawCover(ctx, img, cw, ch) {
 
 // ─── Tipografías compartidas por ambos heros ─────────────────────────────────
 const TITLE_STYLE = {
-  fontFamily: "'Cormorant Garamond','Playfair Display',Georgia,serif",
-  fontWeight: 300,
+  fontFamily: "var(--font-display)",
+  fontWeight: 400,
   color: "#ffffff",
-  lineHeight: 1.04,
+  lineHeight: 1.02,
   margin: 0,
   whiteSpace: "pre-line",
 };
 const RULE_BG =
-  "linear-gradient(90deg, transparent, #ecb337 30%, #f5d170 50%, #ecb337 70%, transparent)";
+  "linear-gradient(90deg, transparent, #c9a45c 30%, #e3c88e 50%, #c9a45c 70%, transparent)";
 const SUB_STYLE = {
-  fontFamily: "'Inter','Helvetica Neue',sans-serif",
+  fontFamily: "var(--font-sans)",
   fontWeight: 500,
-  color: "rgba(236,179,55,0.9)",
+  color: "rgba(201,164,92,0.9)",
   letterSpacing: "0.32em",
   textTransform: "uppercase",
   textShadow: "0 1px 12px rgba(0,0,0,0.95)",
   margin: 0,
 };
+
+// Titular en dos tiempos: la última línea va en cursiva (sello editorial)
+function TitleLines({ text }) {
+  const lines = text.split("\n");
+  if (lines.length < 2) return text;
+  return lines.map((l, i) =>
+    i === lines.length - 1
+      ? <em key={i} style={{ fontStyle: "italic", color: "#e3c88e" }}>{l}</em>
+      : <span key={i}>{l}{"\n"}</span>,
+  );
+}
 
 // ─── Botón para ir directo a las propiedades ─────────────────────────────────
 // En el hero cinematográfico salta de golpe: animar ~9 900 px de scroll
@@ -149,8 +159,8 @@ function SkipButton({ label, immediate, buttonRef, className = "", style }) {
       type="button"
       data-cursor="hover"
       onClick={() => scrollToEl("#propiedades", { immediate })}
-      className={`group inline-flex items-center gap-2.5 rounded-full border border-[#ecb337]/55 bg-black/45 px-5 text-[13px] font-medium tracking-[0.04em] text-[#f5d170] backdrop-blur-md transition-colors duration-200 hover:border-[#ecb337] hover:bg-[#ecb337] hover:text-[#161616] cursor-pointer ${className}`}
-      style={{ height: 44, fontFamily: "'Inter',sans-serif", zIndex: 20, pointerEvents: "auto", ...style }}
+      className={`group inline-flex items-center gap-2.5 rounded-full border border-[#c9a45c]/55 bg-black/45 px-5 text-[13px] font-medium tracking-[0.04em] text-[#e3c88e] backdrop-blur-md transition-colors duration-200 hover:border-[#c9a45c] hover:bg-[#c9a45c] hover:text-[#131210] cursor-pointer ${className}`}
+      style={{ height: 44, fontFamily: "var(--font-sans)", zIndex: 20, pointerEvents: "auto", ...style }}
     >
       {label}
       <ArrowDown size={16} strokeWidth={2} className="transition-transform duration-200 group-hover:translate-y-0.5" />
@@ -277,7 +287,6 @@ function StaticHero({ logoSrc }) {
           background: "linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 100%)",
         }}
       />
-      {SEASON && <GoldSparkles zIndex={3} />}
 
       {/* Logo */}
       {logoSrc && (
@@ -315,7 +324,7 @@ function StaticHero({ logoSrc }) {
             opacity: 0,
           }}
         >
-          {SEASON ? SEASON.heroTitle : "El espacio\nque mereces"}
+          <TitleLines text={SEASON ? SEASON.heroTitle : "El espacio\nque mereces"} />
         </h2>
         <div
           ref={ruleRef}
@@ -570,8 +579,7 @@ function ScrollyHero({ logoSrc }) {
         />
 
         {/* Luces doradas de temporada (encima de la imagen, debajo del texto) */}
-        {SEASON && <GoldSparkles zIndex={3} />}
-
+  
         {/* Logo */}
         {logoSrc && (
           <div style={{
@@ -613,8 +621,8 @@ function ScrollyHero({ logoSrc }) {
               ref={(el) => { partRefs.current[i].title = el; }}
               style={{
                 ...TITLE_STYLE,
-                fontSize: "clamp(3.2rem,5.5vw,6.2rem)",
-                letterSpacing: "0.08em",
+                fontSize: "clamp(3rem,5vw,5.6rem)",
+                letterSpacing: "-0.01em",
                 textShadow: "0 2px 50px rgba(0,0,0,0.9), 0 0 100px rgba(0,0,0,0.6)",
                 opacity: 0,
                 willChange: "opacity, transform, letter-spacing, filter",
@@ -623,7 +631,7 @@ function ScrollyHero({ logoSrc }) {
                          : "center",
               }}
             >
-              {ov.title}
+              <TitleLines text={ov.title} />
             </h2>
 
             {/* REGLA decorativa dorada */}
@@ -673,10 +681,10 @@ function ScrollyHero({ logoSrc }) {
             ref={progressFillRef}
             style={{
               position: "absolute", inset: 0,
-              background: "linear-gradient(90deg,#ecb337,#f5d170)",
+              background: "linear-gradient(90deg,#c9a45c,#e3c88e)",
               transform: "scaleX(0)",
               transformOrigin: "left center",
-              boxShadow: "0 0 12px rgba(236,179,55,0.6)",
+              boxShadow: "0 0 12px rgba(201,164,92,0.6)",
             }}
           />
         </div>
@@ -698,7 +706,7 @@ function ScrollyHero({ logoSrc }) {
           }}
         >
           <span style={{
-            fontFamily: "'Inter',sans-serif",
+            fontFamily: "var(--font-sans)",
             fontSize: "0.5rem",
             letterSpacing: "0.4em",
             textTransform: "uppercase",
@@ -709,7 +717,7 @@ function ScrollyHero({ logoSrc }) {
           <svg width="18" height="28" viewBox="0 0 18 28" fill="none" aria-hidden="true">
             <rect x="0.75" y="0.75" width="16.5" height="26.5" rx="8.25"
               stroke="rgba(255,255,255,0.18)" strokeWidth="1.5" />
-            <rect x="8" y="4.5" width="2" height="6" rx="1" fill="rgba(236,179,55,0.5)">
+            <rect x="8" y="4.5" width="2" height="6" rx="1" fill="rgba(201,164,92,0.5)">
               <animate attributeName="y" values="4.5;13;4.5" dur="1.8s"
                 repeatCount="indefinite" calcMode="ease" />
               <animate attributeName="opacity" values="0.9;0.15;0.9" dur="1.8s"

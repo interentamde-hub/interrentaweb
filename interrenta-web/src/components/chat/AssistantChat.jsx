@@ -16,8 +16,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { sendChat, saveLead } from "../../services/assistant.service";
 
 const WA_NUMBER = "573195227378";
-const SERIF = "'Cormorant Garamond', Georgia, serif";
-const SANS = "'Inter', sans-serif";
+const SERIF = "var(--font-display)";
+const SANS = "var(--font-sans)";
 
 const GREETING =
   "¡Hola! 👋 Soy el asistente de InterRenta. Te ayudo a encontrar tu próximo hogar en el Oriente Antioqueño. ¿Buscas arrendar o comprar?";
@@ -61,40 +61,40 @@ function MiniProperty({ p }) {
   return (
     <div
       className="rounded-2xl overflow-hidden"
-      style={{ backgroundColor: "#161616", border: "1px solid rgba(236,179,55,0.18)" }}
+      style={{ backgroundColor: "#131210", border: "1px solid rgba(201,164,92,0.18)" }}
     >
       <div className="relative h-28">
         {p.cover_url ? (
           <img src={p.cover_url} alt={p.title} className="w-full h-full object-cover" loading="lazy" />
         ) : (
-          <div className="w-full h-full flex items-center justify-center" style={{ background: "#262525" }}>
+          <div className="w-full h-full flex items-center justify-center" style={{ background: "#1f1c18" }}>
             <span className="text-3xl opacity-40">🏠</span>
           </div>
         )}
         <span
           className="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold"
-          style={{ backgroundColor: "rgba(22,22,22,0.85)", color: "#ecb337" }}
+          style={{ backgroundColor: "rgba(19,18,16,0.85)", color: "#c9a45c" }}
         >
           {p.code}
         </span>
       </div>
       <div className="p-3">
-        <p className="text-sm font-semibold line-clamp-1" style={{ color: "#e2e2e2", fontFamily: SANS }}>
+        <p className="text-sm font-semibold line-clamp-1" style={{ color: "#ece6da", fontFamily: SANS }}>
           {p.title}
         </p>
-        <p className="text-[11px] mb-1.5 line-clamp-1" style={{ color: "#9aa0ad", fontFamily: SANS }}>
+        <p className="text-[11px] mb-1.5 line-clamp-1" style={{ color: "#9a9488", fontFamily: SANS }}>
           {[p.sector, p.subsector].filter(Boolean).join(", ") || "Oriente Antioqueño"}
         </p>
-        <div className="flex items-center gap-2 mb-2 text-[11px]" style={{ color: "#b8bcc8" }}>
+        <div className="flex items-center gap-2 mb-2 text-[11px]" style={{ color: "#aaa397" }}>
           {p.bedrooms ? <span>🛏️ {p.bedrooms}</span> : null}
           {p.bathrooms ? <span>🚿 {p.bathrooms}</span> : null}
           {p.area ? <span>📐 {p.area}m²</span> : null}
         </div>
         <div className="flex items-end justify-between">
-          <span className="font-bold" style={{ color: "#ecb337", fontFamily: SERIF, fontSize: "1.05rem" }}>
+          <span className="font-bold" style={{ color: "#c9a45c", fontFamily: SERIF, fontSize: "1.05rem" }}>
             {fmt(p.price)}
             {p.contract_type === "arriendo" && (
-              <span className="text-[10px] font-normal" style={{ color: "#9aa0ad" }}> /mes</span>
+              <span className="text-[10px] font-normal" style={{ color: "#9a9488" }}> /mes</span>
             )}
           </span>
         </div>
@@ -103,7 +103,7 @@ function MiniProperty({ p }) {
             to={`/propiedades/${p.code}`}
             data-cursor="hover"
             className="flex-1 text-center py-1.5 rounded-lg text-xs font-semibold transition-colors"
-            style={{ backgroundColor: "rgba(236,179,55,0.14)", color: "#ecb337", fontFamily: SANS }}
+            style={{ backgroundColor: "rgba(201,164,92,0.14)", color: "#c9a45c", fontFamily: SANS }}
           >
             Ver
           </Link>
@@ -246,7 +246,7 @@ export default function AssistantChat({ externalQuery }) {
       className="rounded-3xl overflow-hidden flex flex-col w-full"
       style={{
         backgroundColor: "#1b1b1b",
-        border: "1px solid rgba(236,179,55,0.18)",
+        border: "1px solid rgba(201,164,92,0.18)",
         height: "100%",
         boxShadow: "0 24px 60px rgba(0,0,0,0.45)",
       }}
@@ -254,16 +254,16 @@ export default function AssistantChat({ externalQuery }) {
       {/* Header */}
       <div
         className="flex items-center gap-3 px-5 py-4"
-        style={{ background: "linear-gradient(135deg, #262525, #1a1a1a)", borderBottom: "1px solid rgba(236,179,55,0.15)" }}
+        style={{ background: "linear-gradient(135deg, #1f1c18, #181613)", borderBottom: "1px solid rgba(201,164,92,0.15)" }}
       >
         <div
           className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
-          style={{ backgroundColor: "rgba(236,179,55,0.14)", border: "1px solid rgba(236,179,55,0.3)" }}
+          style={{ backgroundColor: "rgba(201,164,92,0.14)", border: "1px solid rgba(201,164,92,0.3)" }}
         >
           <span style={{ fontSize: "1.2rem" }}>✦</span>
         </div>
         <div>
-          <p className="font-semibold leading-tight" style={{ color: "#e2e2e2", fontFamily: SANS }}>
+          <p className="font-semibold leading-tight" style={{ color: "#ece6da", fontFamily: SANS }}>
             Asistente InterRenta
           </p>
           <p className="text-xs flex items-center gap-1.5" style={{ color: "#8a8f9c", fontFamily: SANS }}>
@@ -287,8 +287,8 @@ export default function AssistantChat({ externalQuery }) {
                 className="max-w-[82%] px-4 py-2.5 text-sm leading-relaxed"
                 style={{
                   fontFamily: SANS,
-                  backgroundColor: m.role === "user" ? "#ecb337" : "#262525",
-                  color: m.role === "user" ? "#161616" : "#e2e2e2",
+                  backgroundColor: m.role === "user" ? "#c9a45c" : "#1f1c18",
+                  color: m.role === "user" ? "#131210" : "#ece6da",
                   borderRadius: m.role === "user" ? "16px 16px 4px 16px" : "16px 16px 16px 4px",
                 }}
               >
@@ -315,13 +315,13 @@ export default function AssistantChat({ externalQuery }) {
         {/* Typing */}
         {loading && (
           <div className="flex justify-start">
-            <div className="px-4 py-3 rounded-2xl" style={{ backgroundColor: "#262525" }}>
+            <div className="px-4 py-3 rounded-2xl" style={{ backgroundColor: "#1f1c18" }}>
               <div className="flex gap-1">
                 {[0, 1, 2].map((i) => (
                   <motion.span
                     key={i}
                     className="w-1.5 h-1.5 rounded-full"
-                    style={{ backgroundColor: "#ecb337" }}
+                    style={{ backgroundColor: "#c9a45c" }}
                     animate={{ opacity: [0.3, 1, 0.3], y: [0, -3, 0] }}
                     transition={{ duration: 1, repeat: Infinity, delay: i * 0.15 }}
                   />
@@ -355,12 +355,12 @@ export default function AssistantChat({ externalQuery }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               className="rounded-2xl p-4 mt-2"
-              style={{ backgroundColor: "#262525", border: "1px solid rgba(236,179,55,0.2)" }}
+              style={{ backgroundColor: "#1f1c18", border: "1px solid rgba(201,164,92,0.2)" }}
             >
-              <p className="text-sm font-semibold mb-1" style={{ color: "#e2e2e2", fontFamily: SANS }}>
+              <p className="text-sm font-semibold mb-1" style={{ color: "#ece6da", fontFamily: SANS }}>
                 ¿Quieres que un asesor te contacte?
               </p>
-              <p className="text-xs mb-3" style={{ color: "#9aa0ad", fontFamily: SANS }}>
+              <p className="text-xs mb-3" style={{ color: "#9a9488", fontFamily: SANS }}>
                 Déjanos tus datos y te escribimos con las mejores opciones.
               </p>
               <form onSubmit={submitLead} className="space-y-2">
@@ -370,7 +370,7 @@ export default function AssistantChat({ externalQuery }) {
                   value={lead.nombre}
                   onChange={(e) => setLead((l) => ({ ...l, nombre: e.target.value }))}
                   className="w-full px-3 py-2.5 rounded-lg text-sm focus:outline-none"
-                  style={{ backgroundColor: "#1b1b1b", border: "1px solid rgba(255,255,255,0.1)", color: "#e2e2e2", fontFamily: SANS, fontSize: "16px" }}
+                  style={{ backgroundColor: "#1b1b1b", border: "1px solid rgba(255,255,255,0.1)", color: "#ece6da", fontFamily: SANS, fontSize: "16px" }}
                 />
                 <input
                   type="tel"
@@ -378,14 +378,14 @@ export default function AssistantChat({ externalQuery }) {
                   value={lead.telefono}
                   onChange={(e) => setLead((l) => ({ ...l, telefono: e.target.value }))}
                   className="w-full px-3 py-2.5 rounded-lg text-sm focus:outline-none"
-                  style={{ backgroundColor: "#1b1b1b", border: "1px solid rgba(255,255,255,0.1)", color: "#e2e2e2", fontFamily: SANS, fontSize: "16px" }}
+                  style={{ backgroundColor: "#1b1b1b", border: "1px solid rgba(255,255,255,0.1)", color: "#ece6da", fontFamily: SANS, fontSize: "16px" }}
                 />
                 <button
                   type="submit"
                   disabled={leadState === "sending"}
                   data-cursor="hover"
                   className="w-full py-2.5 rounded-lg text-sm font-semibold transition-all hover:scale-[1.02] disabled:opacity-60"
-                  style={{ backgroundColor: "#ecb337", color: "#161616", fontFamily: SANS }}
+                  style={{ backgroundColor: "#c9a45c", color: "#131210", fontFamily: SANS }}
                 >
                   {leadState === "sending" ? "Enviando..." : "Quiero que me contacten"}
                 </button>
@@ -400,7 +400,7 @@ export default function AssistantChat({ externalQuery }) {
               className="rounded-2xl p-4 mt-2 text-center"
               style={{ backgroundColor: "rgba(16,185,129,0.1)", border: "1px solid rgba(16,185,129,0.3)" }}
             >
-              <p className="text-sm font-semibold mb-2" style={{ color: "#e2e2e2", fontFamily: SANS }}>
+              <p className="text-sm font-semibold mb-2" style={{ color: "#ece6da", fontFamily: SANS }}>
                 ¡Listo, {lead.nombre.split(" ")[0]}! 🎉 Te contactaremos pronto.
               </p>
               <a
@@ -428,9 +428,9 @@ export default function AssistantChat({ externalQuery }) {
               data-cursor="hover"
               className="px-3 py-1.5 rounded-full text-xs font-medium transition-all hover:scale-105"
               style={{
-                backgroundColor: "rgba(236,179,55,0.1)",
-                color: "#ecb337",
-                border: "1px solid rgba(236,179,55,0.3)",
+                backgroundColor: "rgba(201,164,92,0.1)",
+                color: "#c9a45c",
+                border: "1px solid rgba(201,164,92,0.3)",
                 fontFamily: SANS,
               }}
             >
@@ -444,7 +444,7 @@ export default function AssistantChat({ externalQuery }) {
       <form
         onSubmit={(e) => { e.preventDefault(); send(input); }}
         className="flex items-center gap-2 px-4 py-3"
-        style={{ borderTop: "1px solid rgba(255,255,255,0.06)", backgroundColor: "#161616" }}
+        style={{ borderTop: "1px solid rgba(255,255,255,0.06)", backgroundColor: "#131210" }}
       >
         <input
           type="text"
@@ -453,14 +453,14 @@ export default function AssistantChat({ externalQuery }) {
           placeholder="Escribe lo que buscas..."
           disabled={loading}
           className="flex-1 px-4 py-2.5 rounded-full text-sm focus:outline-none disabled:opacity-60"
-          style={{ backgroundColor: "#262525", border: "1px solid rgba(255,255,255,0.08)", color: "#e2e2e2", fontFamily: SANS, fontSize: "16px" }}
+          style={{ backgroundColor: "#1f1c18", border: "1px solid rgba(255,255,255,0.08)", color: "#ece6da", fontFamily: SANS, fontSize: "16px" }}
         />
         <button
           type="submit"
           disabled={loading || !input.trim()}
           data-cursor="hover"
           className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition-all hover:scale-105 disabled:opacity-40"
-          style={{ backgroundColor: "#ecb337", color: "#161616" }}
+          style={{ backgroundColor: "#c9a45c", color: "#131210" }}
           aria-label="Enviar"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

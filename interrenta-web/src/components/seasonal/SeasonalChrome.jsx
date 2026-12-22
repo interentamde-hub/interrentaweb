@@ -1,10 +1,9 @@
 /**
  * SeasonalChrome.jsx — InterRenta (temporada de fin de año)
  * ──────────────────────────────────────────────────────────────────────────────
- *   • Franja superior (solo en el inicio) con el saludo y un enlace a las propiedades. Se recoge
- *     al bajar por la página y se puede cerrar (se recuerda hasta la próxima
- *     temporada).
- *   • Guirnalda de luces doradas que titilan, colgada del borde superior.
+ *   • Franja superior (solo en el inicio), sobria: saludo en Bodoni cursiva,
+ *     una estrella fina y un enlace. Se recoge al bajar y se puede cerrar
+ *     (se recuerda hasta la próxima temporada).
  *   • Ícono de la pestaña con estrella dorada.
  * Expone --ir-top (alto de la franja visible) para que el Navbar y el hero
  * bajen lo justo y nada quede tapado.
@@ -16,15 +15,15 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { scrollToEl } from "../../lib/lenis";
 
-const BANNER_H = 36;
+const BANNER_H = 38;
 
-// Un tramo de 120 px: cable en curva + 3 bombillos (A = dos, B = uno, titilan alternados)
-const WIRE =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='22'%3E%3Cpath d='M0 2 Q60 18 120 2' fill='none' stroke='%23866a2c' stroke-width='1'/%3E%3C/svg%3E\")";
-const BULBS_A =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='22'%3E%3Crect x='28.6' y='7.2' width='2.8' height='2' fill='%23866a2c'/%3E%3Cellipse cx='30' cy='12.4' rx='2.4' ry='3.4' fill='%23ffe9b0'/%3E%3Crect x='88.6' y='7.2' width='2.8' height='2' fill='%23866a2c'/%3E%3Cellipse cx='90' cy='12.4' rx='2.4' ry='3.4' fill='%23f5c451'/%3E%3C/svg%3E\")";
-const BULBS_B =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='22'%3E%3Crect x='58.6' y='9.2' width='2.8' height='2' fill='%23866a2c'/%3E%3Cellipse cx='60' cy='14.4' rx='2.4' ry='3.4' fill='%23ffd87a'/%3E%3C/svg%3E\")";
+function Star() {
+  return (
+    <svg width="9" height="9" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 0 C12.6 7.6 16.4 11.4 24 12 C16.4 12.6 12.6 16.4 12 24 C11.4 16.4 7.6 12.6 0 12 C7.6 11.4 11.4 7.6 12 0Z" fill="currentColor" />
+    </svg>
+  );
+}
 
 function dismissKey(season) {
   return `ir.franja.${season.phase}.${season.year}`;
@@ -36,11 +35,9 @@ export default function SeasonalChrome({ season }) {
     try { return localStorage.getItem(dismissKey(season)) === "1"; } catch { return false; }
   });
   const [scrolledAway, setScrolledAway] = useState(false);
-  // La franja va solo en el inicio: las demás páginas tienen elementos
-  // pegados arriba (ruta, "Más fotos") que quedarían tapados.
+  // Solo en el inicio: las demás páginas tienen elementos pegados arriba.
   const open = pathname === "/" && !dismissed && !scrolledAway;
 
-  // La franja se recoge al bajar y vuelve arriba del todo
   useEffect(() => {
     const onScroll = () => setScrolledAway(window.scrollY > 80);
     onScroll();
@@ -67,68 +64,46 @@ export default function SeasonalChrome({ season }) {
     try { localStorage.setItem(dismissKey(season), "1"); } catch { /* modo privado */ }
   };
 
-  const goToProperties = () => scrollToEl("#propiedades");
-
   return (
-    <>
-      <div
-        role="region"
-        aria-label="Saludo de temporada"
-        className="fixed inset-x-0 top-0 z-[60] flex items-center justify-center"
-        style={{
-          height: BANNER_H,
-          transform: open ? "translateY(0)" : "translateY(-100%)",
-          transition: "transform 0.35s ease",
-          background: "linear-gradient(90deg, #0b0b0b 0%, #1a1408 50%, #0b0b0b 100%)",
-          borderBottom: "1px solid rgba(236,179,55,0.28)",
-          fontFamily: "'Inter', sans-serif",
-        }}
-      >
-        <p className="flex items-center gap-2 text-[12.5px] sm:text-[13px] text-[#e9dcc0] px-10 truncate">
-          <span aria-hidden="true" className="text-[#ecb337]">✦</span>
-          <span className="font-semibold text-[#f5d170]" style={{ fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: 15, letterSpacing: "0.02em" }}>
-            {season.banner}
-          </span>
-          <span aria-hidden="true" className="hidden sm:inline text-[#ecb337]/60">·</span>
-          <span className="hidden sm:inline">{season.bannerLong}</span>
-          <button
-            type="button"
-            onClick={goToProperties}
-            data-cursor="hover"
-            className="ml-1 underline decoration-[#ecb337]/50 underline-offset-4 hover:text-[#f5d170]"
-          >
-            Ver propiedades
-          </button>
-        </p>
+    <div
+      role="region"
+      aria-label="Saludo de temporada"
+      className="fixed inset-x-0 top-0 z-[60] flex items-center justify-center"
+      style={{
+        height: BANNER_H,
+        transform: open ? "translateY(0)" : "translateY(-100%)",
+        transition: "transform 0.4s cubic-bezier(.22,1,.36,1)",
+        background: "var(--ivory)",
+        color: "var(--ink-text)",
+      }}
+    >
+      <p className="flex items-center gap-3 truncate px-12 text-[12.5px]">
+        <span style={{ color: "var(--brass-deep)" }}><Star /></span>
+        <span className="ir-display text-[16px] italic" style={{ color: "var(--ink-text)" }}>
+          {season.banner}
+        </span>
+        <span className="hidden h-3 w-px sm:inline-block" style={{ background: "var(--ink-line)" }} />
+        <span className="hidden sm:inline" style={{ color: "var(--ink-muted)" }}>{season.bannerLong}</span>
         <button
           type="button"
-          onClick={dismiss}
-          aria-label="Cerrar saludo"
+          onClick={() => scrollToEl("#propiedades")}
           data-cursor="hover"
-          className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-full text-[#9aa0ad] hover:text-white"
+          className="ir-link ml-1 cursor-pointer font-semibold"
+          style={{ color: "var(--brass-deep)" }}
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          Ver propiedades
         </button>
-      </div>
-
-      {/* Guirnalda: debajo de la franja (o arriba del todo si está recogida) */}
-      <div
-        aria-hidden="true"
-        // En escritorio no hay barra fija: al bajar se desvanece para no
-        // quedar colgada sobre el contenido. En móvil sigue en la barra.
-        className={`fixed inset-x-0 z-[61] pointer-events-none transition-opacity duration-300 ${scrolledAway ? "lg:opacity-0" : ""}`}
-        style={{ top: "var(--ir-top, 0px)", height: 22, transition: "top 0.35s ease, opacity 0.3s ease" }}
+      </p>
+      <button
+        type="button"
+        onClick={dismiss}
+        aria-label="Cerrar saludo"
+        data-cursor="hover"
+        className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full"
+        style={{ color: "var(--ink-muted)" }}
       >
-        <div className="absolute inset-0" style={{ backgroundImage: WIRE, backgroundRepeat: "repeat-x" }} />
-        <div
-          className="absolute inset-0 ir-twinkle"
-          style={{ backgroundImage: BULBS_A, backgroundRepeat: "repeat-x", filter: "drop-shadow(0 0 3px rgba(255,205,100,0.95))" }}
-        />
-        <div
-          className="absolute inset-0 ir-twinkle ir-twinkle-alt"
-          style={{ backgroundImage: BULBS_B, backgroundRepeat: "repeat-x", filter: "drop-shadow(0 0 3px rgba(255,205,100,0.95))" }}
-        />
-      </div>
-    </>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
   );
 }

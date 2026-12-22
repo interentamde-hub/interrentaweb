@@ -28,7 +28,7 @@ const AssistantWidget = lazyWithRetry(() => import('./components/chat/AssistantW
 
 // Fallback oscuro mientras carga el chunk de una ruta (evita flash blanco)
 const RouteFallback = () => (
-  <div className="min-h-screen" style={{ backgroundColor: '#161616' }} />
+  <div className="min-h-screen" style={{ backgroundColor: '#131210' }} />
 )
 
 export default function App() {

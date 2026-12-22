@@ -7,7 +7,7 @@ export default function NotFound() {
   return (
     <div
       className="min-h-screen flex flex-col overflow-x-hidden"
-      style={{ backgroundColor: "#161616" }}
+      style={{ backgroundColor: "#131210" }}
     >
       <Helmet>
         <title>Página no encontrada – InterRenta</title>
@@ -28,7 +28,7 @@ export default function NotFound() {
             <div
               className="text-[10rem] sm:text-[14rem] font-black leading-none select-none"
               style={{
-                background: "linear-gradient(135deg, #ecb337, #6e3c1b)",
+                background: "linear-gradient(135deg, #c9a45c, #6e3c1b)",
                 WebkitBackgroundClip: "text",
                 WebkitTextFillColor: "transparent",
                 backgroundClip: "text",
@@ -59,7 +59,7 @@ export default function NotFound() {
               <Link
                 to="/"
                 className="px-8 py-3 rounded-xl font-semibold text-sm transition-all hover:scale-105"
-                style={{ backgroundColor: "#ecb337", color: "#161616" }}
+                style={{ backgroundColor: "#c9a45c", color: "#131210" }}
               >
                 🏠 Volver al inicio
               </Link>
@@ -90,9 +90,9 @@ export default function NotFound() {
                     to={`/${m.slug}`}
                     className="px-4 py-2 rounded-full text-sm transition-all hover:scale-105"
                     style={{
-                      backgroundColor: "#262525",
+                      backgroundColor: "#1f1c18",
                       color: "#9ca3af",
-                      border: "1px solid rgba(236,179,55,0.15)",
+                      border: "1px solid rgba(201,164,92,0.15)",
                     }}
                   >
                     {m.label}
@@ -105,7 +105,7 @@ export default function NotFound() {
       </div>
 
       {/* Footer mínimo */}
-      <footer className="py-6 text-center" style={{ backgroundColor: "#0d0d0d" }}>
+      <footer className="py-6 text-center" style={{ backgroundColor: "#0e0d0b" }}>
         <p className="text-xs" style={{ color: "#6b7280" }}>
           © 2025 InterRenta · Agencia Inmobiliaria Oriente Antioqueño
         </p>

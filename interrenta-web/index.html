@@ -6,7 +6,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png?v=3" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#161616" />
+    <meta name="theme-color" content="#131210" />
 
     <!-- ═══ App instalable (PWA): "Agregar a pantalla de inicio" en iOS y
          Android. Abre sin barra del navegador, con su ícono y nombre. ═════ -->
@@ -36,8 +36,8 @@
          blanco mientras baja el JavaScript (~300 KB), que en datos móviles
          son varios segundos. React reemplaza el splash al montar. -->
     <style>
-      html, body { background: #161616; margin: 0; }
-      .boot { position: fixed; inset: 0; display: grid; place-items: center; background: #161616; }
+      html, body { background: #131210; margin: 0; }
+      .boot { position: fixed; inset: 0; display: grid; place-items: center; background: #131210; }
       .boot img { width: 72px; height: 72px; border-radius: 18px; animation: boot 1.4s ease-in-out infinite; }
       @keyframes boot { 50% { opacity: 0.45; } }
       @media (prefers-reduced-motion: reduce) { .boot img { animation: none; } }
@@ -60,14 +60,14 @@
          no pintaba nada hasta traer este CSS de otro servidor. Las fuentes
          usan display=swap, así que el texto sale con la de sistema y cambia. ═ -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Inter:wght@300;400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Hanken+Grotesk:wght@300..700&display=swap"
       rel="stylesheet"
       media="print"
       onload="this.media='all'"
     />
     <noscript>
       <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Inter:wght@300;400;500;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=Hanken+Grotesk:wght@300..700&display=swap"
         rel="stylesheet"
       />
     </noscript>

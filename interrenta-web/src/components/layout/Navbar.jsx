@@ -5,7 +5,6 @@ import { ArrowUpRight, Building2, ChevronRight, KeyRound, MessageCircle, Users }
 import logo from '../../assets/LogointerrentaTransparente.png'
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from '../ui/BrandIcons'
 import { EMAIL, FACEBOOK_URL, INSTAGRAM_URL, whatsappUrl } from '../../lib/contact'
-import { SEASON } from '../../lib/season'
 
 // `section` = ancla dentro de la home; `to` = página propia.
 const NAV_ITEMS = [
@@ -21,8 +20,8 @@ const SOCIALS = [
   { label: 'Facebook', url: FACEBOOK_URL, Icon: FacebookIcon },
 ]
 
-const SERIF = "'Cormorant Garamond', Georgia, serif"
-const SANS = "'Inter', sans-serif"
+const SERIF = "var(--font-display)"
+const SANS = "var(--font-sans)"
 
 /**
  * En la home las secciones son anclas (#id) que Lenis desliza. Desde cualquier
@@ -49,7 +48,7 @@ function SocialRow({ size = 'w-11 h-11' }) {
           rel="noopener noreferrer"
           aria-label={label}
           data-cursor="hover"
-          className={`${size} flex items-center justify-center rounded-full border border-[#ecb337]/25 text-[#b8bcc8] transition-colors hover:border-[#ecb337] hover:bg-[#ecb337] hover:text-[#161616]`}
+          className={`${size} flex items-center justify-center rounded-full border border-[#c9a45c]/25 text-[#aaa397] transition-colors hover:border-[#c9a45c] hover:bg-[#c9a45c] hover:text-[#131210]`}
         >
           <Icon className="w-[18px] h-[18px]" />
         </a>
@@ -108,9 +107,8 @@ export default function Navbar() {
         style={{
           // --ir-top: alto de la franja de temporada (0 si no hay)
           top: 'var(--ir-top, 0px)',
-          // En temporada, espacio extra arriba para la guirnalda de luces
-          padding: SEASON ? '1.35rem 0 0.75rem' : '0.75rem 0',
-          backgroundColor: scrolled || menuOpen ? 'rgba(22, 22, 22, 0.97)' : 'rgba(22, 22, 22, 0.8)',
+          padding: '0.75rem 0',
+          backgroundColor: scrolled || menuOpen ? 'rgba(19,18,16, 0.97)' : 'rgba(19,18,16, 0.8)',
           backdropFilter: 'blur(20px)',
           boxShadow: scrolled ? '0 4px 30px rgba(0, 0, 0, 0.3)' : 'none',
         }}
@@ -127,7 +125,7 @@ export default function Navbar() {
               aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
               aria-expanded={menuOpen}
               className="nav-toggle p-2 rounded-xl"
-              style={{ backgroundColor: 'rgba(236, 179, 55, 0.1)', color: '#ecb337' }}
+              style={{ backgroundColor: 'rgba(201,164,92, 0.1)', color: '#c9a45c' }}
             >
               {toggleIcon}
             </motion.button>
@@ -142,7 +140,7 @@ export default function Navbar() {
                 transition={{ duration: 0.3 }}
                 className="nav-menu mt-3 overflow-hidden"
               >
-                <div className="rounded-2xl border border-[#ecb337]/15 bg-[#1c1c1c]/95 p-2">
+                <div className="rounded-2xl border border-[#c9a45c]/15 bg-[#1c1c1c]/95 p-2">
                   {NAV_ITEMS.map((item, i) => {
                     const Icon = item.icon
                     const active = isActive(item)
@@ -157,14 +155,14 @@ export default function Navbar() {
                           item={item}
                           onHome={onHome}
                           onNavigate={close}
-                          className={`flex items-center gap-3.5 rounded-xl px-3 py-3 transition-colors active:bg-[#ecb337]/10 ${active ? 'bg-[#ecb337]/10' : ''}`}
+                          className={`flex items-center gap-3.5 rounded-xl px-3 py-3 transition-colors active:bg-[#c9a45c]/10 ${active ? 'bg-[#c9a45c]/10' : ''}`}
                         >
-                          <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${active ? 'bg-[#ecb337] text-[#161616]' : 'bg-[#ecb337]/10 text-[#ecb337]'}`}>
+                          <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${active ? 'bg-[#c9a45c] text-[#131210]' : 'bg-[#c9a45c]/10 text-[#c9a45c]'}`}>
                             <Icon size={19} strokeWidth={1.8} />
                           </span>
                           <span className="flex-1 min-w-0">
-                            <span className="block text-[15px] font-medium text-[#e2e2e2]" style={{ fontFamily: SANS }}>{item.label}</span>
-                            <span className="block text-xs text-[#9aa0ad]" style={{ fontFamily: SANS }}>{item.hint}</span>
+                            <span className="block text-[15px] font-medium text-[#ece6da]" style={{ fontFamily: SANS }}>{item.label}</span>
+                            <span className="block text-xs text-[#9a9488]" style={{ fontFamily: SANS }}>{item.hint}</span>
                           </span>
                           <ChevronRight size={18} className="text-[#6b7280]" />
                         </NavLink>
@@ -172,13 +170,13 @@ export default function Navbar() {
                     )
                   })}
 
-                  <div className="mt-2 flex items-center justify-between gap-3 border-t border-[#ecb337]/10 px-3 pt-4 pb-2">
+                  <div className="mt-2 flex items-center justify-between gap-3 border-t border-[#c9a45c]/10 px-3 pt-4 pb-2">
                     <SocialRow size="w-10 h-10" />
                     <a
                       href={whatsappUrl()}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="rounded-full bg-[#ecb337] px-4 py-2.5 text-[13px] font-semibold text-[#161616]"
+                      className="rounded-full bg-[#c9a45c] px-4 py-2.5 text-[13px] font-semibold text-[#131210]"
                       style={{ fontFamily: SANS }}
                     >
                       Escríbenos
@@ -203,10 +201,10 @@ export default function Navbar() {
         className="nav-toggle hidden lg:flex fixed right-6 z-50 w-14 h-14 rounded-2xl items-center justify-center shadow-lg transition-all duration-300 hover:scale-110"
         style={{
           top: 'calc(var(--ir-top, 0px) + 1.5rem)',
-          backgroundColor: menuOpen ? '#ecb337' : 'rgba(22, 22, 22, 0.95)',
-          color: menuOpen ? '#161616' : '#ecb337',
+          backgroundColor: menuOpen ? '#c9a45c' : 'rgba(19,18,16, 0.95)',
+          color: menuOpen ? '#131210' : '#c9a45c',
           backdropFilter: 'blur(20px)',
-          border: '1px solid rgba(236, 179, 55, 0.3)',
+          border: '1px solid rgba(201,164,92, 0.3)',
         }}
       >
         <motion.div animate={{ rotate: menuOpen ? 90 : 0 }} transition={{ duration: 0.3 }}>
@@ -236,7 +234,7 @@ export default function Navbar() {
               style={{
                 top: 'var(--ir-top, 0px)',
                 background: 'linear-gradient(180deg, #181818 0%, #121212 100%)',
-                borderLeft: '1px solid rgba(236, 179, 55, 0.18)',
+                borderLeft: '1px solid rgba(201,164,92, 0.18)',
               }}
             >
               <div className="px-10 pt-9 pb-8">
@@ -262,25 +260,25 @@ export default function Navbar() {
                         item={item}
                         onHome={onHome}
                         onNavigate={close}
-                        className="group flex items-center gap-5 border-b border-[#ecb337]/10 px-4 py-5"
+                        className="group flex items-center gap-5 border-b border-[#c9a45c]/10 px-4 py-5"
                       >
-                        <span className={`w-6 text-xs tabular-nums ${active ? 'text-[#ecb337]' : 'text-[#6b7280] group-hover:text-[#ecb337]'} transition-colors`} style={{ fontFamily: SANS }}>
+                        <span className={`w-6 text-xs tabular-nums ${active ? 'text-[#c9a45c]' : 'text-[#6b7280] group-hover:text-[#c9a45c]'} transition-colors`} style={{ fontFamily: SANS }}>
                           {String(i + 1).padStart(2, '0')}
                         </span>
                         <span className="flex-1 transition-transform duration-300 group-hover:translate-x-1">
                           <span
-                            className={`block text-[1.85rem] leading-none transition-colors ${active ? 'text-[#ecb337]' : 'text-[#e2e2e2] group-hover:text-[#ecb337]'}`}
+                            className={`block text-[1.85rem] leading-none transition-colors ${active ? 'text-[#c9a45c]' : 'text-[#ece6da] group-hover:text-[#c9a45c]'}`}
                             style={{ fontFamily: SERIF, fontWeight: 400 }}
                           >
                             {item.label}
                           </span>
-                          <span className="mt-1.5 block text-[13px] text-[#9aa0ad]" style={{ fontFamily: SANS }}>
+                          <span className="mt-1.5 block text-[13px] text-[#9a9488]" style={{ fontFamily: SANS }}>
                             {item.hint}
                           </span>
                         </span>
                         <ArrowUpRight
                           size={20}
-                          className={`transition-all duration-300 ${active ? 'text-[#ecb337] opacity-100' : 'text-[#ecb337] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0'}`}
+                          className={`transition-all duration-300 ${active ? 'text-[#c9a45c] opacity-100' : 'text-[#c9a45c] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0'}`}
                         />
                       </NavLink>
                     </motion.div>
@@ -294,7 +292,7 @@ export default function Navbar() {
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor="hover"
-                  className="flex h-12 items-center justify-center gap-2.5 rounded-full bg-[#ecb337] text-[15px] font-semibold text-[#161616] transition-colors hover:bg-[#f5d170]"
+                  className="flex h-12 items-center justify-center gap-2.5 rounded-full bg-[#c9a45c] text-[15px] font-semibold text-[#131210] transition-colors hover:bg-[#e3c88e]"
                   style={{ fontFamily: SANS }}
                 >
                   <WhatsAppIcon className="w-[18px] h-[18px]" />
@@ -302,7 +300,7 @@ export default function Navbar() {
                 </a>
                 <div className="mt-6 flex flex-col items-center gap-4">
                   <SocialRow />
-                  <a href={`mailto:${EMAIL}`} className="text-xs text-[#6b7280] transition-colors hover:text-[#ecb337]" style={{ fontFamily: SANS }}>
+                  <a href={`mailto:${EMAIL}`} className="text-xs text-[#6b7280] transition-colors hover:text-[#c9a45c]" style={{ fontFamily: SANS }}>
                     {EMAIL}
                   </a>
                 </div>

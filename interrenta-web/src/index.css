@@ -9,6 +9,115 @@
 /* ── Tailwind v4 ─────────────────────────────────────────────────────────── */
 @import "tailwindcss";
 
+/* ── Identidad "Edición Oriente" ─────────────────────────────────────────────
+   Bodoni Moda (titulares, cursivas, cifras): alto contraste, de la misma
+   familia visual que el "INTER" del logo. Hanken Grotesk para el texto.
+   Paleta cálida: carbón, marfil (papel), dorado viejo y verde montaña.
+   ────────────────────────────────────────────────────────────────────────── */
+:root {
+  --font-display: "Bodoni Moda", "Bodoni 72", Didot, Georgia, serif;
+  --font-sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --ink: #0e0d0b;
+  --carbon: #131210;
+  --panel: #1c1a16;
+  --text: #ece6da;
+  --muted: #aaa397;
+  --line: rgba(201, 164, 92, 0.2);
+
+  --brass: #c9a45c;
+  --brass-light: #e3c88e;
+  --brass-deep: #8a6a2f;
+
+  --ivory: #f3eee5;
+  --paper: #e9e1d2;
+  --ink-text: #1d1a15;
+  --ink-muted: #625a4d;
+  --ink-line: rgba(29, 26, 21, 0.14);
+
+  --pine: #1d2a23;
+  --pine-deep: #16211b;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--carbon);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "kern", "liga";
+}
+
+/* Titular editorial: Bodoni con la palabra clave en cursiva dorada */
+.ir-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.ir-display em {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--brass);
+}
+.ir-on-ivory .ir-display em { color: var(--brass-deep); }
+
+/* Antetítulo numerado: "N.º 02 — Catálogo" */
+.ir-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+.ir-eyebrow::before {
+  content: "";
+  width: 2.25rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+.ir-on-ivory .ir-eyebrow { color: var(--brass-deep); }
+
+/* Secciones en papel marfil */
+.ir-on-ivory {
+  background: var(--ivory);
+  color: var(--ink-text);
+}
+
+/* Cifras de Bodoni alineadas (precios, conteos) */
+.ir-num {
+  font-family: var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Enlace subrayado fino que se llena al pasar */
+.ir-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.35s ease, color 0.2s ease;
+}
+.ir-link:hover { background-size: 0% 1px; background-position: 100% 100%; }
+.ir-link-quiet {
+  background-image: linear-gradient(var(--brass), var(--brass));
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.35s ease, color 0.2s ease;
+}
+.ir-link-quiet:hover { background-size: 100% 1px; color: var(--brass-light); }
+
+::selection { background: var(--brass); color: var(--ink); }
+
 /* ── Reset base ──────────────────────────────────────────────────────────── */
 *, *::before, *::after {
   box-sizing: border-box;
@@ -24,16 +133,11 @@ html {
 
 /* ── Gradient text (clase utilitaria reutilizable) ───────────────────────── */
 .gradient-text {
-  background: linear-gradient(135deg, #ecb337 0%, #f5d170 50%, #d7af4d 100%);
+  background: linear-gradient(135deg, #c9a45c 0%, #e3c88e 50%, #b8924a 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
-
-/* ── Temporada de fin de año: bombillos de la guirnalda ───────────────────── */
-@keyframes ir-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-.ir-twinkle { animation: ir-twinkle 2.6s ease-in-out infinite; }
-.ir-twinkle-alt { animation-delay: -1.3s; }
 
 /* ── Reducir movimiento (accesibilidad) ──────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {

@@ -124,8 +124,8 @@ function HouseIntro({ calm, onReveal, onDone }) {
           <defs>
             <linearGradient id="ir-flame-grad" x1="0" y1="1" x2="0" y2="0">
               <stop offset="0" stopColor="#9c7419" />
-              <stop offset=".55" stopColor="#ecb337" />
-              <stop offset="1" stopColor="#f5d170" />
+              <stop offset=".55" stopColor="#c9a45c" />
+              <stop offset="1" stopColor="#e3c88e" />
             </linearGradient>
           </defs>
           <rect className="ir-window" x="100" y="190" width="44" height="44" rx="3" />

@@ -21,6 +21,23 @@ const INK = '#161616'
 const GREY = '#5a5a5a'
 const GOLD = '#d7af4d'       // líneas y acentos
 const GOLD_TEXT = '#9c7424'  // texto dorado legible en papel
+// La web usa Bodoni Moda + Hanken Grotesk; la tarjeta QR conserva su diseño
+// original con Cormorant + Inter, así que carga esas fuentes por su cuenta.
+let qrFontsCss = null
+function ensureQrFonts() {
+  if (qrFontsCss) return qrFontsCss
+  const link = document.createElement("link")
+  link.rel = "stylesheet"
+  link.href = "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&family=Inter:wght@400;500;600&display=swap"
+  qrFontsCss = new Promise((resolve) => {
+    link.onload = resolve
+    link.onerror = resolve
+    setTimeout(resolve, 4000)
+  })
+  document.head.appendChild(link)
+  return qrFontsCss
+}
+
 const SERIF = "'Cormorant Garamond', Georgia, 'Times New Roman', serif"
 const SANS = "'Inter', 'Segoe UI', Arial, sans-serif"
 
@@ -86,12 +103,12 @@ const drawQr = async (ctx, url, x, y, size) => {
 }
 
 const loadFonts = () =>
-  Promise.all([
+  ensureQrFonts().then(() => Promise.all([
     document.fonts?.load(`400 120px 'Cormorant Garamond'`),
     document.fonts?.load(`600 40px Inter`),
     document.fonts?.load(`500 40px Inter`),
     document.fonts?.load(`400 40px Inter`),
-  ]).catch(() => {})
+  ])).catch(() => {})
 
 // ─── Variante "clara": todo blanco, acentos dorados ─────────────────────────
 async function drawClara(ctx, p) {

@@ -49,7 +49,7 @@ export default function RouteTransition({ logoSrc }) {
             position: "fixed",
             inset: 0,
             zIndex: 99000,
-            background: "linear-gradient(160deg, #0d0d0d, #161616)",
+            background: "linear-gradient(160deg, #0e0d0b, #131210)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",

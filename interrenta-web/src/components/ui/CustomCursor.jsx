@@ -74,11 +74,11 @@ export default function CustomCursor() {
       const interactive = e.target.closest ? e.target.closest(INTERACTIVE) : null;
       targetScale = interactive ? 1.85 : 1;
       ring.style.backgroundColor = interactive
-        ? "rgba(236, 179, 55, 0.12)"
+        ? "rgba(201,164,92, 0.12)"
         : "transparent";
       ring.style.borderColor = interactive
-        ? "rgba(236, 179, 55, 0.9)"
-        : "rgba(236, 179, 55, 0.55)";
+        ? "rgba(201,164,92, 0.9)"
+        : "rgba(201,164,92, 0.55)";
     };
 
     const onDown = () => {
@@ -128,7 +128,7 @@ export default function CustomCursor() {
           width: 36,
           height: 36,
           borderRadius: "50%",
-          border: "1.5px solid rgba(236, 179, 55, 0.55)",
+          border: "1.5px solid rgba(201,164,92, 0.55)",
           backgroundColor: "transparent",
           pointerEvents: "none",
           zIndex: 100000,
@@ -148,8 +148,8 @@ export default function CustomCursor() {
           width: 6,
           height: 6,
           borderRadius: "50%",
-          backgroundColor: "#ecb337",
-          boxShadow: "0 0 10px rgba(236, 179, 55, 0.8)",
+          backgroundColor: "#c9a45c",
+          boxShadow: "0 0 10px rgba(201,164,92, 0.8)",
           pointerEvents: "none",
           zIndex: 100001,
           opacity: 0,

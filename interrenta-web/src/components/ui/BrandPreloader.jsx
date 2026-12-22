@@ -50,7 +50,7 @@ export default function BrandPreloader({ logoSrc }) {
             position: "fixed",
             inset: 0,
             zIndex: 99999,
-            background: "linear-gradient(160deg, #0d0d0d 0%, #161616 60%, #1a1a1a 100%)",
+            background: "linear-gradient(160deg, #0e0d0b 0%, #131210 60%, #181613 100%)",
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
@@ -69,7 +69,7 @@ export default function BrandPreloader({ logoSrc }) {
               width: 520,
               height: 520,
               borderRadius: "50%",
-              background: "rgba(236, 179, 55, 0.10)",
+              background: "rgba(201,164,92, 0.10)",
               filter: "blur(120px)",
               pointerEvents: "none",
             }}
@@ -104,7 +104,7 @@ export default function BrandPreloader({ logoSrc }) {
               height: 1,
               transformOrigin: "center",
               background:
-                "linear-gradient(90deg, transparent, #ecb337 30%, #f5d170 50%, #ecb337 70%, transparent)",
+                "linear-gradient(90deg, transparent, #c9a45c 30%, #e3c88e 50%, #c9a45c 70%, transparent)",
               position: "relative",
               zIndex: 1,
             }}
@@ -117,11 +117,11 @@ export default function BrandPreloader({ logoSrc }) {
             transition={{ duration: 0.8, delay: 0.7 }}
             style={{
               marginTop: "1.1rem",
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: "var(--font-sans)",
               fontSize: "0.62rem",
               letterSpacing: "0.4em",
               textTransform: "uppercase",
-              color: "rgba(236, 179, 55, 0.75)",
+              color: "rgba(201,164,92, 0.75)",
               position: "relative",
               zIndex: 1,
             }}

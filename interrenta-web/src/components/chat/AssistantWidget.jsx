@@ -92,15 +92,15 @@ export default function AssistantWidget() {
               aria-label={open ? "Cerrar asistente" : "Abrir asistente"}
               className="relative w-14 h-14 rounded-full flex items-center justify-center shadow-2xl"
               style={{
-                background: "linear-gradient(135deg, #ecb337, #d7af4d)",
-                color: "#161616",
-                boxShadow: "0 6px 26px rgba(236, 179, 55, 0.45)",
+                background: "linear-gradient(135deg, #c9a45c, #b8924a)",
+                color: "#131210",
+                boxShadow: "0 6px 26px rgba(201,164,92, 0.45)",
               }}
             >
               {!open && (
                 <span
                   className="absolute inset-0 rounded-full animate-ping opacity-20"
-                  style={{ backgroundColor: "#ecb337" }}
+                  style={{ backgroundColor: "#c9a45c" }}
                 />
               )}
               <AnimatePresence mode="wait">
@@ -143,10 +143,10 @@ export default function AssistantWidget() {
                   exit={{ opacity: 0, x: -12, scale: 0.9 }}
                   className="mb-1 px-4 py-2 rounded-xl text-sm font-medium shadow-lg max-w-[210px]"
                   style={{
-                    backgroundColor: "#262525",
-                    color: "#e2e2e2",
-                    border: "1px solid rgba(236,179,55,0.25)",
-                    fontFamily: "'Inter', sans-serif",
+                    backgroundColor: "#1f1c18",
+                    color: "#ece6da",
+                    border: "1px solid rgba(201,164,92,0.25)",
+                    fontFamily: "var(--font-sans)",
                   }}
                 >
                   ✦ ¿Buscas algo? Pregúntame

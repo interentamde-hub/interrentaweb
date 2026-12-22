@@ -12,9 +12,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const SANS = "'Inter', sans-serif";
-const SERIF = "'Cormorant Garamond', Georgia, serif";
-const GOLD = "#ecb337";
+const SANS = "var(--font-sans)";
+const SERIF = "var(--font-display)";
+const GOLD = "#c9a45c";
 
 function Chevron({ dir }) {
   return (
@@ -89,7 +89,7 @@ function Lightbox({ photos, start, alt, onClose }) {
     >
       <div
         className="flex items-center justify-between px-4 sm:px-6 h-14 shrink-0"
-        style={{ paddingTop: "env(safe-area-inset-top)", color: "#e2e2e2", fontFamily: SANS }}
+        style={{ paddingTop: "env(safe-area-inset-top)", color: "#ece6da", fontFamily: SANS }}
       >
         <span className="text-sm tabular-nums">{index + 1} / {photos.length}</span>
         <button
@@ -185,7 +185,7 @@ export default function PropertyGallery({ photos, alt }) {
   return (
     <section aria-label="Galería de fotos">
       <div className="flex items-end justify-between gap-4 mb-4">
-        <h2 className="text-2xl sm:text-3xl" style={{ color: "#e2e2e2", fontFamily: SERIF, fontWeight: 400 }}>
+        <h2 className="text-2xl sm:text-3xl" style={{ color: "#ece6da", fontFamily: SERIF, fontWeight: 400 }}>
           Galería
         </h2>
         <button
