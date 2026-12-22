@@ -36,7 +36,7 @@ export default function Services() {
       <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
-            <Reveal><span className="ir-eyebrow">N.º 04 — Servicios</span></Reveal>
+            <Reveal><span className="ir-eyebrow">Servicios</span></Reveal>
             <Reveal delay={0.05}>
               <h2 className="ir-display mt-7 text-[2.6rem] sm:text-6xl">
                 Lo que <em>hacemos</em> por ti

@@ -50,7 +50,7 @@ export default function Advisor() {
 
         {/* Cita + principios */}
         <div className="lg:col-span-6 lg:col-start-7">
-          <Reveal><span className="ir-eyebrow">N.º 05 — Tu asesor</span></Reveal>
+          <Reveal><span className="ir-eyebrow">Tu asesor</span></Reveal>
           <Reveal delay={0.05}>
             <blockquote className="mt-8">
               <p className="ir-display text-[2.1rem] leading-[1.15] italic sm:text-[2.9rem]" style={{ color: "var(--text)" }}>

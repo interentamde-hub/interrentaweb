@@ -3,7 +3,7 @@
  * ──────────────────────────────────────────────────────────────────────────────
  * Inicio en clave editorial ("Edición Oriente"):
  *   Hero cinematográfico → Bienvenida + buscador (marfil) → Catálogo →
- *   Manifiesto y cifras (marfil) → Zonas → Servicios (marfil) → Tu asesor →
+ *   En vitrina (destacados) → Manifiesto y cifras (marfil) → Cinta de municipios → Zonas → Servicios (marfil) → Tu asesor →
  *   El proceso (verde montaña) → Contacto + pie.
  * Tipografía y colores: tokens en index.css (Fraunces + Hanken Grotesk).
  * ──────────────────────────────────────────────────────────────────────────────
@@ -22,6 +22,10 @@ import Services from "../components/home/Services";
 import Advisor from "../components/home/Advisor";
 import SiteFooter from "../components/home/SiteFooter";
 import Reveal from "../components/home/Reveal";
+import Spotlight from "../components/home/Spotlight";
+import ZoneMarquee from "../components/home/ZoneMarquee";
+import ScrollProgress from "../components/home/ScrollProgress";
+import { ArrowLong, Search } from "../components/ui/Icons";
 import { openAssistant } from "../components/chat/assistantBus";
 import { scrollToEl } from "../lib/lenis";
 import logoImage from "../assets/LogointerrentaTransparente.png";
@@ -33,14 +37,6 @@ const FILTERS = [
   { key: "arriendo", label: "Arriendo" },
   { key: "venta", label: "Venta" },
 ];
-
-function Arrow({ dir }) {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {dir === "left" ? <path d="M19 12H5M11 6l-6 6 6 6" /> : <path d="M5 12h14M13 6l6 6-6 6" />}
-    </svg>
-  );
-}
 
 export default function Home() {
   const [properties, setProperties] = useState([]);
@@ -113,6 +109,7 @@ export default function Home() {
     // overflow: clip no crea scroll container, así el sticky del hero funciona
     <div className="min-h-screen" style={{ backgroundColor: "var(--carbon)", overflowX: "clip" }}>
       <Seo {...HOME_SEO} />
+      <ScrollProgress />
       <Navbar />
 
       {/* Hero: scrollytelling en escritorio, video en bucle en móvil */}
@@ -120,12 +117,12 @@ export default function Home() {
 
       <IntroSearch onAsk={openAssistant} />
 
-      {/* ═══ N.º 02 — CATÁLOGO ═══════════════════════════════════════════════ */}
+      {/* ═══ CATÁLOGO ═══════════════════════════════════════════════ */}
       <section id="propiedades" className="py-24 [--gutter:1.25rem] sm:py-32 sm:[--gutter:2rem]" style={{ background: "var(--carbon)" }}>
         <div className="mx-auto" style={{ maxWidth: "min(80rem, 100% - 2 * var(--gutter))" }}>
           <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-7">
-              <Reveal><span className="ir-eyebrow">N.º 02 — Catálogo</span></Reveal>
+              <Reveal><span className="ir-eyebrow">Catálogo</span></Reveal>
               <Reveal delay={0.05}>
                 <h2 className="ir-display mt-7 text-[2.6rem] sm:text-6xl lg:text-[4.4rem]" style={{ color: "var(--text)" }}>
                   Propiedades <em>disponibles</em>
@@ -177,7 +174,7 @@ export default function Home() {
                   className="flex flex-1 items-center gap-3 border-b md:w-80 md:flex-none"
                   style={{ borderColor: "var(--line)" }}
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="1.6" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                  <Search size={18} className="flex-shrink-0 text-[var(--muted)]" />
                   <input
                     type="search"
                     value={searchTerm}
@@ -202,7 +199,7 @@ export default function Home() {
                         className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border transition-colors duration-300 hover:border-[var(--brass)] hover:bg-[var(--brass)] hover:text-[var(--ink)]"
                         style={{ borderColor: "var(--line)", color: "var(--text)" }}
                       >
-                        <Arrow dir={d} />
+                        <ArrowLong dir={d} size={20} />
                       </button>
                     ))}
                   </div>
@@ -260,7 +257,9 @@ export default function Home() {
         </div>
       </section>
 
+      <Spotlight properties={properties} />
       <Manifesto propertyCount={properties.length} />
+      <ZoneMarquee />
       <ZonesSection properties={properties} />
       <Services />
       <Advisor />

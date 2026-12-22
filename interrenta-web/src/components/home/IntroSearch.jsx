@@ -8,6 +8,7 @@
 
 import { useState } from "react";
 import Reveal from "./Reveal";
+import { ArrowLong } from "../ui/Icons";
 
 const EXAMPLES = [
   "Arriendo en Rionegro, 3 alcobas",
@@ -31,7 +32,7 @@ export default function IntroSearch({ onAsk }) {
         {/* Presentación */}
         <div className="lg:col-span-6">
           <Reveal>
-            <span className="ir-eyebrow">N.º 01 — Bienvenida</span>
+            <span className="ir-eyebrow">Bienvenida</span>
           </Reveal>
           <Reveal delay={0.05}>
             <h2 className="ir-display mt-7 text-[2.6rem] sm:text-6xl lg:text-[4.4rem]">
@@ -74,7 +75,7 @@ export default function IntroSearch({ onAsk }) {
                   className="mb-1 flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full transition-transform duration-300 hover:scale-105"
                   style={{ background: "var(--ink-text)", color: "var(--ivory)" }}
                 >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                  <ArrowLong size={19} />
                 </button>
               </div>
             </form>

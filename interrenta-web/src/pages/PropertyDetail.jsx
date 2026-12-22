@@ -19,6 +19,7 @@ import PropertyGallery from "../components/property/PropertyGallery";
 import Reveal from "../components/home/Reveal";
 import SiteFooter from "../components/home/SiteFooter";
 import { WhatsAppIcon, InstagramIcon } from "../components/ui/BrandIcons";
+import { Camera, Pin, Bed, Bath, Area, ArrowLong } from "../components/ui/Icons";
 import Seo from "../components/common/Seo";
 import { propertySeo, WA_NUMBER } from "../lib/seoContent";
 import retrato from "../assets/retrato-asesor.webp";
@@ -72,6 +73,15 @@ export default function PropertyDetail() {
   const [property, setProperty] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [showBar, setShowBar] = useState(false);
+
+  // Barra fija de contacto en móvil, una vez pasada la portada
+  useEffect(() => {
+    const onScroll = () => setShowBar(window.scrollY > window.innerHeight * 0.6);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -137,9 +147,9 @@ export default function PropertyDetail() {
   const place = property.address || [nice(property.subsector), nice(property.sector)].filter(Boolean).join(", ");
 
   const facts = [
-    property.bedrooms && { value: property.bedrooms, label: property.bedrooms === 1 ? "Habitación" : "Habitaciones" },
-    property.bathrooms && { value: property.bathrooms, label: property.bathrooms === 1 ? "Baño" : "Baños" },
-    property.area && { value: property.area, label: "m² de área" },
+    property.bedrooms && { value: property.bedrooms, label: property.bedrooms === 1 ? "Habitación" : "Habitaciones", Icon: Bed },
+    property.bathrooms && { value: property.bathrooms, label: property.bathrooms === 1 ? "Baño" : "Baños", Icon: Bath },
+    property.area && { value: property.area, label: "m² de área", Icon: Area },
     property.code && { value: property.code, label: "Código" },
   ].filter(Boolean);
 
@@ -200,7 +210,7 @@ export default function PropertyDetail() {
             </nav>
             {hasGallery ? (
               <a href="#galeria" data-cursor="hover" className={glassBtn} style={glassStyle}>
-                <svg className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="m21 16-5-5-8 8" /></svg>
+                <Camera size={17} />
                 {photos.length} fotos
               </a>
             ) : property.instagram_url ? (
@@ -241,7 +251,7 @@ export default function PropertyDetail() {
             {place && (
               <Reveal delay={0.1}>
                 <p className="mt-5 flex items-center gap-2 text-[1.02rem] text-white/85">
-                  <svg className="h-4 w-4 flex-shrink-0" style={{ color: "var(--brass)" }} fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+                  <Pin size={18} className="flex-shrink-0" />
                   {place}
                 </p>
               </Reveal>
@@ -270,7 +280,10 @@ export default function PropertyDetail() {
                   className={`py-6 lg:border-l lg:px-8 lg:py-8 ${i % 2 === 1 ? "border-l pl-5" : ""} ${i >= 2 ? "border-t lg:border-t-0" : ""}`}
                   style={{ borderColor: "var(--line)" }}
                 >
-                  <dt className="text-[0.74rem] font-semibold uppercase tracking-[0.2em]" style={{ color: "var(--muted)" }}>{f.label}</dt>
+                  <dt className="flex items-center gap-2 text-[0.74rem] font-semibold uppercase tracking-[0.2em]" style={{ color: "var(--muted)" }}>
+                    {f.Icon && <f.Icon size={17} className="text-[var(--text)]" />}
+                    {f.label}
+                  </dt>
                   <dd className="ir-num mt-2 text-[1.9rem] leading-none" style={{ color: "var(--text)" }}>{f.value}</dd>
                 </div>
               ))}
@@ -407,6 +420,40 @@ export default function PropertyDetail() {
       </section>
 
       <SiteFooter compact />
+
+      {/* Barra fija de contacto (móvil) */}
+      <div
+        className="fixed inset-x-0 bottom-0 z-50 border-t px-4 pt-3 transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] lg:hidden"
+        style={{
+          borderColor: "var(--line)",
+          background: "rgba(19,18,16,0.94)",
+          backdropFilter: "blur(16px)",
+          paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))",
+          transform: showBar ? "translateY(0)" : "translateY(110%)",
+        }}
+        aria-hidden={!showBar}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-[0.7rem] uppercase tracking-[0.18em]" style={{ color: "var(--muted)" }}>{property.code} · {isRent ? "Canon" : "Precio"}</p>
+            <p className="ir-num truncate text-[1.35rem] leading-tight" style={{ color: "var(--brass)" }}>
+              {price(property.price)}{isRent && property.price ? <span className="ml-1 text-[0.8rem]" style={{ color: "var(--muted)" }}>/ mes</span> : null}
+            </p>
+          </div>
+          <a
+            href={waVisit}
+            target="_blank"
+            rel="noopener noreferrer"
+            tabIndex={showBar ? 0 : -1}
+            className="flex flex-shrink-0 items-center gap-2 rounded-full px-5 py-3 text-[0.92rem] font-semibold"
+            style={{ background: "var(--brass)", color: "var(--ink)" }}
+          >
+            <WhatsAppIcon className="h-[17px] w-[17px]" />
+            Agendar visita
+            <ArrowLong size={16} />
+          </a>
+        </div>
+      </div>
     </div>
   );
 }

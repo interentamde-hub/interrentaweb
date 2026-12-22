@@ -1,17 +1,17 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowUpRight, Building2, ChevronRight, KeyRound, MessageCircle, Users } from 'lucide-react'
+import { ArrowOut, ArrowLong, House, Key, People, Chat, Menu, Close } from '../ui/Icons'
 import logo from '../../assets/LogointerrentaTransparente.png'
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from '../ui/BrandIcons'
 import { EMAIL, FACEBOOK_URL, INSTAGRAM_URL, whatsappUrl } from '../../lib/contact'
 
 // `section` = ancla dentro de la home; `to` = página propia.
 const NAV_ITEMS = [
-  { section: 'propiedades', label: 'Propiedades', hint: 'Arriendo y venta', icon: Building2 },
-  { section: 'servicios', label: 'Servicios', hint: 'Qué hacemos por ti', icon: KeyRound },
-  { to: '/nosotros', label: 'Nosotros', hint: 'Redes y aliados', icon: Users },
-  { section: 'contacto', label: 'Contacto', hint: 'Hablemos', icon: MessageCircle },
+  { section: 'propiedades', label: 'Propiedades', hint: 'Arriendo y venta', icon: House },
+  { section: 'servicios', label: 'Servicios', hint: 'Qué hacemos por ti', icon: Key },
+  { to: '/nosotros', label: 'Nosotros', hint: 'Redes y aliados', icon: People },
+  { section: 'contacto', label: 'Contacto', hint: 'Hablemos', icon: Chat },
 ]
 
 const SOCIALS = [
@@ -86,15 +86,7 @@ export default function Navbar() {
 
   const isActive = (item) => item.to === pathname
 
-  const toggleIcon = (
-    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-      {menuOpen ? (
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-      ) : (
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7h16M4 12h16M4 17h9" />
-      )}
-    </svg>
-  )
+  const toggleIcon = menuOpen ? <Close size={22} /> : <Menu size={22} />
 
   return (
     <>
@@ -158,13 +150,13 @@ export default function Navbar() {
                           className={`flex items-center gap-3.5 rounded-xl px-3 py-3 transition-colors active:bg-[#c9a45c]/10 ${active ? 'bg-[#c9a45c]/10' : ''}`}
                         >
                           <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${active ? 'bg-[#c9a45c] text-[#131210]' : 'bg-[#c9a45c]/10 text-[#c9a45c]'}`}>
-                            <Icon size={19} strokeWidth={1.8} />
+                            <Icon size={20} />
                           </span>
                           <span className="flex-1 min-w-0">
                             <span className="block text-[15px] font-medium text-[#ece6da]" style={{ fontFamily: SANS }}>{item.label}</span>
                             <span className="block text-xs text-[#ada597]" style={{ fontFamily: SANS }}>{item.hint}</span>
                           </span>
-                          <ChevronRight size={18} className="text-[#6b7280]" />
+                          <ArrowLong size={18} className="text-[#6b7280]" />
                         </NavLink>
                       </motion.div>
                     )
@@ -198,18 +190,19 @@ export default function Navbar() {
         aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
         aria-expanded={menuOpen}
         data-cursor="hover"
-        className="nav-toggle hidden lg:flex fixed right-6 z-50 w-14 h-14 rounded-2xl items-center justify-center shadow-lg transition-all duration-300 hover:scale-110"
+        className="nav-toggle hidden lg:flex fixed right-6 z-50 h-12 items-center gap-3 rounded-full pl-5 pr-4 shadow-lg transition-colors duration-300 hover:border-[#c9a45c]"
         style={{
           top: 'calc(var(--ir-top, 0px) + 1.5rem)',
-          backgroundColor: menuOpen ? '#c9a45c' : 'rgba(19,18,16, 0.95)',
-          color: menuOpen ? '#131210' : '#c9a45c',
+          backgroundColor: menuOpen ? '#c9a45c' : 'rgba(19,18,16, 0.72)',
+          color: menuOpen ? '#131210' : '#ece6da',
           backdropFilter: 'blur(20px)',
           border: '1px solid rgba(201,164,92, 0.3)',
         }}
       >
-        <motion.div animate={{ rotate: menuOpen ? 90 : 0 }} transition={{ duration: 0.3 }}>
-          {toggleIcon}
-        </motion.div>
+        <span className="text-[12px] font-semibold uppercase tracking-[0.24em]" style={{ fontFamily: SANS }}>
+          {menuOpen ? 'Cerrar' : 'Menú'}
+        </span>
+        {toggleIcon}
       </motion.button>
 
       {/* ── ESCRITORIO: panel lateral ─────────────────────────────────────── */}
@@ -276,7 +269,7 @@ export default function Navbar() {
                             {item.hint}
                           </span>
                         </span>
-                        <ArrowUpRight
+                        <ArrowOut
                           size={20}
                           className={`transition-all duration-300 ${active ? 'text-[#c9a45c] opacity-100' : 'text-[#c9a45c] opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0'}`}
                         />

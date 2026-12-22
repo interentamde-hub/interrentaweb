@@ -29,7 +29,7 @@ export default function HowItWorks() {
     <section className="relative overflow-hidden px-5 sm:px-8 py-24 sm:py-32" style={{ background: "var(--pine)" }}>
       <div className="mx-auto max-w-7xl">
         <div className="max-w-3xl">
-          <Reveal><span className="ir-eyebrow">N.º 06 — El proceso</span></Reveal>
+          <Reveal><span className="ir-eyebrow">El proceso</span></Reveal>
           <Reveal delay={0.05}>
             <h2 className="ir-display mt-7 text-[2.6rem] sm:text-6xl" style={{ color: "var(--text)" }}>
               Tres pasos, <em>una sola persona</em>

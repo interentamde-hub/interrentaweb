@@ -10,6 +10,7 @@
 import { Link } from "react-router-dom";
 import { WhatsAppIcon } from "../ui/BrandIcons";
 import { whatsappUrl } from "../../lib/contact";
+import { Bed, Bath, Area, ArrowOut } from "../ui/Icons";
 
 const STATUS = {
   disponible: { label: "Disponible", dot: "#7fb08a" },
@@ -40,9 +41,9 @@ export default function PropertyCard({ property, index = 0 }) {
   const isRent = property.contract_type === "arriendo";
   const place = [niceText(property.subsector), niceText(property.sector)].filter(Boolean).join(", ");
   const facts = [
-    property.bedrooms && `${property.bedrooms} hab.`,
-    property.bathrooms && `${property.bathrooms} baños`,
-    property.area && `${property.area} m²`,
+    property.bedrooms && { Icon: Bed, text: `${property.bedrooms} hab.` },
+    property.bathrooms && { Icon: Bath, text: `${property.bathrooms} ${property.bathrooms === 1 ? "baño" : "baños"}` },
+    property.area && { Icon: Area, text: `${property.area} m²` },
   ].filter(Boolean);
 
   return (
@@ -86,6 +87,16 @@ export default function PropertyCard({ property, index = 0 }) {
             </span>
           </div>
 
+          {/* Al pasar el mouse: sello "Ver inmueble" */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 hidden h-28 w-28 -translate-x-1/2 -translate-y-1/2 scale-75 flex-col items-center justify-center gap-1 rounded-full opacity-0 transition-all duration-500 ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-100 group-hover:opacity-100 md:flex"
+            style={{ background: "rgba(201,164,92,0.92)", color: "var(--ink)", backdropFilter: "blur(4px)" }}
+          >
+            <ArrowOut size={22} />
+            <span className="ir-display text-[1rem] italic">Ver inmueble</span>
+          </span>
+
           {property.code && (
             <span className="ir-num absolute bottom-4 left-4 text-[12px] tracking-[0.16em] text-white/80">
               {property.code}
@@ -106,8 +117,13 @@ export default function PropertyCard({ property, index = 0 }) {
             {property.title}
           </h3>
           {facts.length > 0 && (
-            <p className="mt-3 text-[13px]" style={{ color: "var(--muted)" }}>
-              {facts.join("  ·  ")}
+            <p className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13.5px]" style={{ color: "var(--muted)" }}>
+              {facts.map(({ Icon, text }) => (
+                <span key={text} className="inline-flex items-center gap-1.5">
+                  <Icon size={17} className="text-[var(--text)] opacity-80" />
+                  {text}
+                </span>
+              ))}
             </p>
           )}
         </div>

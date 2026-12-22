@@ -13,6 +13,7 @@ import Reveal from "./Reveal";
 import { WhatsAppIcon } from "../ui/BrandIcons";
 import { EMAIL, PHONE_DISPLAY, INSTAGRAM_URL, FACEBOOK_URL, whatsappUrl } from "../../lib/contact";
 import { SEASON } from "../../lib/season";
+import { Phone, Mail } from "../ui/Icons";
 
 const ZONES = [
   ["Rionegro", "/rionegro"],
@@ -82,7 +83,7 @@ export default function SiteFooter({ compact = false }) {
       <section id="contacto" className="px-5 sm:px-8 py-24 sm:py-36" style={{ background: "var(--ink)" }}>
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-8">
-            <Reveal><span className="ir-eyebrow">N.º 07 — Contacto</span></Reveal>
+            <Reveal><span className="ir-eyebrow">Contacto</span></Reveal>
             <Reveal delay={0.05}>
               <h2 className="ir-display mt-8 text-[3rem] leading-[0.98] sm:text-7xl lg:text-[6.2rem]" style={{ color: "var(--text)" }}>
                 Hablemos de <em>tu próximo hogar</em>.
@@ -149,8 +150,8 @@ export default function SiteFooter({ compact = false }) {
             <div className="col-span-2 lg:col-span-3">
               <p className="text-[0.7rem] font-semibold uppercase tracking-[0.24em]" style={{ color: "var(--brass)" }}>Contacto</p>
               <ul className="mt-5 space-y-3 text-[0.95rem]" style={{ color: "var(--text)" }}>
-                <li><a href={`tel:+573195227378`} className="ir-link-quiet">{PHONE_DISPLAY}</a></li>
-                <li><a href={`mailto:${EMAIL}`} className="ir-link-quiet break-all">{EMAIL}</a></li>
+                <li className="flex items-center gap-2.5"><Phone size={17} className="flex-shrink-0" /><a href={`tel:+573195227378`} className="ir-link-quiet">{PHONE_DISPLAY}</a></li>
+                <li className="flex items-center gap-2.5"><Mail size={17} className="flex-shrink-0" /><a href={`mailto:${EMAIL}`} className="ir-link-quiet break-all">{EMAIL}</a></li>
                 <li className="flex gap-5 pt-1">
                   <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="ir-link-quiet">Instagram</a>
                   <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" className="ir-link-quiet">Facebook</a>

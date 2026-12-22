@@ -15,6 +15,7 @@ import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import AssistantChat from "./AssistantChat";
 import { ASSISTANT_EVENT } from "./assistantBus";
+import { Spark, Close } from "../ui/Icons";
 
 const HIDDEN_PREFIXES = ["/admin", "/panel"];
 
@@ -79,7 +80,7 @@ export default function AssistantWidget() {
       {/* Burbuja + tooltip */}
       <AnimatePresence>
         {mounted && (
-          <div className="fixed bottom-6 left-6 z-[60] flex items-end gap-3">
+          <div className={`fixed bottom-5 left-4 z-[60] flex items-end gap-3 sm:bottom-6 sm:left-6 ${pathname.startsWith("/propiedades/") && !open ? "max-lg:hidden" : ""}`}>
             <motion.button
               initial={{ scale: 0, rotate: -90 }}
               animate={{ scale: 1, rotate: 0 }}
@@ -90,46 +91,24 @@ export default function AssistantWidget() {
               onClick={() => { setOpen((o) => !o); setShowTip(false); }}
               data-cursor="hover"
               aria-label={open ? "Cerrar asistente" : "Abrir asistente"}
-              className="relative w-14 h-14 rounded-full flex items-center justify-center shadow-2xl"
+              className="relative flex h-[60px] w-[60px] items-center justify-center rounded-full sm:h-16 sm:w-16"
               style={{
-                background: "linear-gradient(135deg, #c9a45c, #b8924a)",
-                color: "#131210",
-                boxShadow: "0 6px 26px rgba(201,164,92, 0.45)",
+                background: open ? "var(--brass)" : "rgba(19,18,16,0.86)",
+                color: open ? "var(--ink)" : "var(--text)",
+                border: "1px solid rgba(201,164,92,0.38)",
+                backdropFilter: "blur(16px)",
+                boxShadow: "0 14px 40px rgba(0,0,0,0.45)",
               }}
             >
-              {!open && (
-                <span
-                  className="absolute inset-0 rounded-full animate-ping opacity-20"
-                  style={{ backgroundColor: "#c9a45c" }}
-                />
-              )}
               <AnimatePresence mode="wait">
                 {open ? (
-                  <motion.svg
-                    key="x"
-                    initial={{ rotate: -90, opacity: 0 }}
-                    animate={{ rotate: 0, opacity: 1 }}
-                    exit={{ rotate: 90, opacity: 0 }}
-                    className="w-6 h-6 relative z-10"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </motion.svg>
+                  <motion.span key="x" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} className="relative z-10">
+                    <Close size={22} />
+                  </motion.span>
                 ) : (
-                  <motion.svg
-                    key="chat"
-                    initial={{ rotate: 90, opacity: 0 }}
-                    animate={{ rotate: 0, opacity: 1 }}
-                    exit={{ rotate: -90, opacity: 0 }}
-                    className="w-7 h-7 relative z-10"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.86 9.86 0 01-4-.8L3 20l.8-4.2A7.96 7.96 0 013 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                  </motion.svg>
+                  <motion.span key="chat" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} className="relative z-10">
+                    <Spark size={26} />
+                  </motion.span>
                 )}
               </AnimatePresence>
             </motion.button>
@@ -141,7 +120,7 @@ export default function AssistantWidget() {
                   initial={{ opacity: 0, x: -12, scale: 0.9 }}
                   animate={{ opacity: 1, x: 0, scale: 1 }}
                   exit={{ opacity: 0, x: -12, scale: 0.9 }}
-                  className="mb-1 px-4 py-2 rounded-xl text-sm font-medium shadow-lg max-w-[210px]"
+                  className="mb-2 hidden rounded-full px-4 py-2 text-sm font-medium shadow-lg sm:block"
                   style={{
                     backgroundColor: "#1f1c18",
                     color: "#ece6da",
@@ -149,7 +128,7 @@ export default function AssistantWidget() {
                     fontFamily: "var(--font-sans)",
                   }}
                 >
-                  ✦ ¿Buscas algo? Pregúntame
+                  ¿Buscas algo? Pregúntame
                 </motion.div>
               )}
             </AnimatePresence>

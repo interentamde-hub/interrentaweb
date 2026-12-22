@@ -30,7 +30,7 @@ export default function ZonesSection({ properties = [] }) {
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
-            <Reveal><span className="ir-eyebrow">N.º 03 — Zonas</span></Reveal>
+            <Reveal><span className="ir-eyebrow">Zonas</span></Reveal>
             <Reveal delay={0.05}>
               <h2 className="ir-display mt-7 text-[2.6rem] sm:text-6xl" style={{ color: "var(--text)" }}>
                 Dónde <em>vivir</em> en el Oriente
