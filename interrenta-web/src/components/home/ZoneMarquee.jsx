@@ -9,13 +9,14 @@
 import { Link } from "react-router-dom";
 
 const ZONES = [
+  { name: "Medellín" },
   { name: "Rionegro", to: "/rionegro" },
   { name: "Llanogrande" },
   { name: "El Retiro", to: "/el-retiro" },
   { name: "La Ceja" },
   { name: "Envigado", to: "/envigado" },
   { name: "Guarne" },
-  { name: "San Vicente", to: "/san-vicente" },
+  { name: "San Vicente de Ferrer", to: "/san-vicente" },
   { name: "Marinilla" },
   { name: "El Carmen de Viboral" },
 ];

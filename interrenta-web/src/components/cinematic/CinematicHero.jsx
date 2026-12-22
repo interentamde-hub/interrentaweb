@@ -91,7 +91,7 @@ const OVERLAYS = [
     id: "o5",
     start: 0.78, end: 1.08, // termina más allá de 1 para quedarse visible al final
     title: "InterRenta",
-    sub: SEASON ? SEASON.closingSub : "Bienes Raíces · Oriente Antioqueño",
+    sub: SEASON ? SEASON.closingSub : "Bienes raíces · Medellín y Oriente",
     align: "center",
   },
 ];

@@ -3,7 +3,8 @@
  * ──────────────────────────────────────────────────────────────────────────────
  * Cierre de la home:
  *   • Llamado final ("Hablemos de tu próximo hogar") con WhatsApp y teléfono.
- *   • En temporada (lib/season.js), una carta de felicitación en papel.
+ *   • En temporada (lib/season.js), una carta en sobre que se abre al bajar
+ *     (SeasonEnvelope).
  *   • Pie con el nombre en grande, navegación, zonas y contacto.
  * ──────────────────────────────────────────────────────────────────────────────
  */
@@ -12,14 +13,14 @@ import { Link, useLocation } from "react-router-dom";
 import Reveal from "./Reveal";
 import { WhatsAppIcon } from "../ui/BrandIcons";
 import { EMAIL, PHONE_DISPLAY, INSTAGRAM_URL, FACEBOOK_URL, whatsappUrl } from "../../lib/contact";
-import { SEASON } from "../../lib/season";
+import SeasonEnvelope from "./SeasonEnvelope";
 import { Phone, Mail } from "../ui/Icons";
 
 const ZONES = [
   ["Rionegro", "/rionegro"],
   ["El Retiro", "/el-retiro"],
   ["Envigado", "/envigado"],
-  ["San Vicente", "/san-vicente"],
+  ["San Vicente de Ferrer", "/san-vicente"],
 ];
 
 /** Estrella fina de cuatro puntas, el único ornamento de la temporada. */
@@ -28,41 +29,6 @@ function Star({ size = 18, color = "currentColor" }) {
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
       <path d="M12 0 C12.6 7.6 16.4 11.4 24 12 C16.4 12.6 12.6 16.4 12 24 C11.4 16.4 7.6 12.6 0 12 C7.6 11.4 11.4 7.6 12 0Z" fill={color} />
     </svg>
-  );
-}
-
-function SeasonLetter() {
-  if (!SEASON) return null;
-  return (
-    <section className="px-5 sm:px-8 pb-24 sm:pb-32" style={{ background: "var(--ink)" }}>
-      <Reveal>
-        <div
-          className="ir-on-ivory relative mx-auto max-w-3xl px-8 py-14 text-center sm:px-16 sm:py-20"
-          style={{ background: "var(--ivory)", boxShadow: "0 40px 80px -40px rgba(0,0,0,0.7)" }}
-        >
-          {/* Filete doble, como una tarjeta impresa */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-3 border sm:inset-4" style={{ borderColor: "rgba(138,106,47,0.35)" }} />
-          <div className="flex items-center justify-center gap-4" style={{ color: "var(--brass-deep)" }}>
-            <span className="h-px w-10" style={{ background: "currentColor", opacity: 0.5 }} />
-            <span className="text-[1.7rem] leading-none" role="img" aria-label="Árbol de Navidad y casa">🎄🏠</span>
-            <span className="h-px w-10" style={{ background: "currentColor", opacity: 0.5 }} />
-          </div>
-          <p className="mt-6 text-[0.7rem] font-semibold uppercase tracking-[0.3em]" style={{ color: "var(--brass-deep)" }}>
-            {SEASON.phase === "navidad" ? `Navidad ${SEASON.year - 1}` : `Año nuevo ${SEASON.year}`}
-          </p>
-          <h2 className="ir-display mt-5 text-5xl italic sm:text-6xl">{SEASON.footerTitle}</h2>
-          <p className="mx-auto mt-7 max-w-lg text-[1.02rem] leading-[1.85]" style={{ color: "var(--ink-muted)" }}>
-            {SEASON.footerText}
-          </p>
-          <p className="ir-display mt-8 text-[1.35rem] italic" style={{ color: "var(--brass-deep)" }}>
-            Iván Darío Toro
-          </p>
-          <p className="mt-1 text-[0.72rem] uppercase tracking-[0.24em]" style={{ color: "var(--ink-muted)" }}>
-            y el equipo InterRenta
-          </p>
-        </div>
-      </Reveal>
-    </section>
   );
 }
 
@@ -112,7 +78,7 @@ export default function SiteFooter({ compact = false }) {
         </div>
       </section>
 
-      <SeasonLetter />
+      <SeasonEnvelope />
       </>)}
 
       {/* ── Pie ──────────────────────────────────────────────────────────── */}
@@ -124,7 +90,7 @@ export default function SiteFooter({ compact = false }) {
                 Inter<em>Renta</em>
               </p>
               <p className="mt-5 max-w-xs text-[0.92rem] leading-relaxed" style={{ color: "var(--muted)" }}>
-                Conectamos confianza, gestionamos tranquilidad. Bienes raíces en el Oriente Antioqueño.
+                Conectamos confianza, gestionamos tranquilidad. Bienes raíces en Medellín, su área metropolitana y el Oriente Antioqueño.
               </p>
             </div>
 
@@ -161,7 +127,7 @@ export default function SiteFooter({ compact = false }) {
           </div>
 
           <div className="mt-16 flex flex-col gap-3 border-t pt-8 text-[0.8rem] sm:flex-row sm:items-center sm:justify-between" style={{ borderColor: "var(--line)", color: "var(--muted)" }}>
-            <p className="sm:pl-16">© {year} InterRenta · Oriente Antioqueño, Colombia</p>
+            <p className="sm:pl-16">© {year} InterRenta · Medellín y Oriente Antioqueño, Colombia</p>
             <p className="flex items-center gap-2 sm:pr-20">
               <span style={{ color: "var(--brass)" }}><Star size={10} /></span>
               Rionegro · Llanogrande · El Retiro · Envigado

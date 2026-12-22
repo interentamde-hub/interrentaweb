@@ -14,7 +14,7 @@ const ZONES = [
   { slug: "rionegro", nombre: "Rionegro", keyword: "rionegro", desc: "Dinámica y conectada, a minutos del aeropuerto y de Llanogrande." },
   { slug: "el-retiro", nombre: "El Retiro", keyword: "retiro", desc: "Campestre y tranquila: casas, fincas y clima templado." },
   { slug: "envigado", nombre: "Envigado", keyword: "envigado", desc: "Alto de Palmas y la vida del Valle con aire de montaña." },
-  { slug: "san-vicente", nombre: "San Vicente", keyword: "san vicente", desc: "Naturaleza abierta para fincas y retiros." },
+  { slug: "san-vicente", nombre: "San Vicente de Ferrer", keyword: "san vicente", desc: "Naturaleza abierta para fincas y retiros." },
 ];
 
 function matchZone(properties, keyword) {
@@ -33,7 +33,7 @@ export default function ZonesSection({ properties = [] }) {
             <Reveal><span className="ir-eyebrow">Zonas</span></Reveal>
             <Reveal delay={0.05}>
               <h2 className="ir-display mt-7 text-[2.6rem] sm:text-6xl" style={{ color: "var(--text)" }}>
-                Dónde <em>vivir</em> en el Oriente
+                Dónde <em>vivir</em> en Antioquia
               </h2>
             </Reveal>
           </div>
@@ -61,7 +61,7 @@ export default function ZonesSection({ properties = [] }) {
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <span
-                    className="ir-display text-[2rem] leading-none transition-all duration-500 group-hover:translate-x-2 group-hover:italic group-hover:text-[var(--brass-light)] sm:text-[3.2rem]"
+                    className="ir-display text-[2rem] leading-[0.95] transition-all duration-500 group-hover:translate-x-2 group-hover:italic group-hover:text-[var(--brass-light)] sm:text-[3.2rem]"
                     style={{ color: "var(--text)" }}
                   >
                     {zone.nombre}

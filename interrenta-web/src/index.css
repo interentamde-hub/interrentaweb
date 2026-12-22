@@ -126,6 +126,9 @@ body {
 
 @keyframes irGrow { from { width: 0; } to { width: 100%; } }
 
+/* Línea que invita a deslizar (carta de temporada) */
+@keyframes irCue { 0%, 20% { transform: translateX(-100%); } 70%, 100% { transform: translateX(100%); } }
+
 /* Cinta de municipios que corre sin fin */
 @keyframes irMarquee {
   from { transform: translateX(0); }

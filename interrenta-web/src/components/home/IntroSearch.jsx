@@ -2,7 +2,7 @@
  * IntroSearch.jsx — InterRenta
  * ──────────────────────────────────────────────────────────────────────────────
  * Primera sección después del hero, en papel marfil: presentación de la
- * inmobiliaria + buscador conversacional (abre el asistente con el texto).
+ * inmobiliaria (Medellín, área metropolitana y Oriente) + buscador conversacional (abre el asistente con el texto).
  * ──────────────────────────────────────────────────────────────────────────────
  */
 
@@ -32,18 +32,29 @@ export default function IntroSearch({ onAsk }) {
         {/* Presentación */}
         <div className="lg:col-span-6">
           <Reveal>
-            <span className="ir-eyebrow">Bienvenida</span>
+            <span className="ir-eyebrow">Bienes raíces · Medellín y Oriente Antioqueño</span>
           </Reveal>
           <Reveal delay={0.05}>
-            <h2 className="ir-display mt-7 text-[2.6rem] sm:text-6xl lg:text-[4.4rem]">
-              Inmobiliaria del <em>Oriente Antioqueño</em>.
+            <h2 className="ir-display mt-7 text-[2.5rem] sm:text-6xl lg:text-[4.2rem]">
+              Encuentra el lugar ideal. <em>Construye tu próximo proyecto.</em>
             </h2>
           </Reveal>
           <Reveal delay={0.1}>
-            <p className="mt-8 max-w-xl text-[1.05rem] leading-[1.75]" style={{ color: "var(--ink-muted)" }}>
-              Arriendo y venta de apartamentos, casas y fincas en Rionegro, Llanogrande,
-              El Retiro, Envigado y San Vicente. Te atiende siempre la misma persona,
-              desde la primera visita hasta la entrega de llaves.
+            <p className="mt-8 max-w-xl text-[1.12rem] leading-[1.7]" style={{ color: "var(--ink-text)" }}>
+              Te acompañamos en la compra, venta y arrendamiento de propiedades en Medellín,
+              su área metropolitana y el Oriente Antioqueño.
+            </p>
+            <p className="mt-5 max-w-xl text-[1.02rem] leading-[1.75]" style={{ color: "var(--ink-muted)" }}>
+              Con experiencia en el sector inmobiliario y atención personalizada, te acompañamos
+              directamente en todo el proceso: desde el primer contacto hasta el cierre del negocio
+              y la entrega de tu propiedad.
+            </p>
+          </Reveal>
+          <Reveal delay={0.15}>
+            <p className="mt-9 flex items-center gap-4 border-t pt-6 max-w-xl" style={{ borderColor: "rgba(138,106,47,0.3)" }}>
+              <span className="ir-display text-[1.35rem] italic leading-snug" style={{ color: "var(--brass-deep)" }}>
+                Tu tranquilidad y confianza son nuestra prioridad.
+              </span>
             </p>
           </Reveal>
         </div>

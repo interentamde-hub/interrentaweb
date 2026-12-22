@@ -196,3 +196,29 @@ export function Chat(p) {
     </Svg>
   );
 }
+
+/** Avión de papel: compartir. */
+export function Send(p) {
+  return (
+    <Svg {...p}>
+      <path d="M21.5 2.5 2.5 10l7 3.5 3.5 7 8.5-18ZM9.5 13.5 21.5 2.5" />
+      <rect x="9" y="13" width="1.8" height="1.8" fill={ACCENT} stroke="none" />
+    </Svg>
+  );
+}
+
+export function Pause(p) {
+  return (
+    <Svg {...p}>
+      <path d="M8 5v14M16 5v14" />
+    </Svg>
+  );
+}
+
+export function Play(p) {
+  return (
+    <Svg {...p}>
+      <path d="M7 4.5v15L19.5 12 7 4.5Z" />
+    </Svg>
+  );
+}
