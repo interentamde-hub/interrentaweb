@@ -44,7 +44,7 @@ export default function MunicipioPage({ municipio }) {
         className="min-h-screen flex items-center justify-center"
         style={{ backgroundColor: "#131210" }}
       >
-        <p style={{ color: "#aaa397" }}>Municipio no encontrado.</p>
+        <p style={{ color: "#bdb6a8" }}>Municipio no encontrado.</p>
       </div>
     );
   }
@@ -69,7 +69,7 @@ export default function MunicipioPage({ municipio }) {
           <Link
             to="/"
             className="inline-flex items-center gap-2 text-sm mb-8 transition-colors hover:opacity-80"
-            style={{ color: "#aaa397" }}
+            style={{ color: "#bdb6a8" }}
           >
             ← Volver al inicio
           </Link>
@@ -87,7 +87,7 @@ export default function MunicipioPage({ municipio }) {
               Propiedades en{" "}
               <span style={{ color: "#c9a45c" }}>{config.nombre}</span>
             </h1>
-            <p className="text-lg sm:text-xl max-w-2xl mx-auto mb-8" style={{ color: "#aaa397" }}>
+            <p className="text-lg sm:text-xl max-w-2xl mx-auto mb-8" style={{ color: "#bdb6a8" }}>
               {config.descripcion}
             </p>
             <p className="text-sm max-w-xl mx-auto" style={{ color: "#6b7280" }}>
@@ -139,7 +139,7 @@ export default function MunicipioPage({ municipio }) {
               <span className="text-2xl font-bold" style={{ color: "#c9a45c" }}>
                 {filtered.length}
               </span>
-              <span className="ml-2 text-sm" style={{ color: "#aaa397" }}>
+              <span className="ml-2 text-sm" style={{ color: "#bdb6a8" }}>
                 propiedades en {config.nombre}
               </span>
             </div>
@@ -179,7 +179,7 @@ export default function MunicipioPage({ municipio }) {
         ) : filtered.length === 0 ? (
           <div className="text-center py-20 px-4">
             <span className="text-6xl mb-4 block">🔍</span>
-            <p className="text-xl mb-2" style={{ color: "#aaa397" }}>
+            <p className="text-xl mb-2" style={{ color: "#bdb6a8" }}>
               No hay propiedades disponibles en {config.nombre} aún
             </p>
             <p className="text-sm mb-6" style={{ color: "#6b7280" }}>
@@ -263,7 +263,7 @@ export default function MunicipioPage({ municipio }) {
             ¿No encontraste lo que buscas en{" "}
             <span style={{ color: "#c9a45c" }}>{config.nombre}</span>?
           </h2>
-          <p className="mb-6 text-sm" style={{ color: "#aaa397" }}>
+          <p className="mb-6 text-sm" style={{ color: "#bdb6a8" }}>
             Cuéntanos qué necesitas y te buscamos la propiedad ideal
           </p>
           <a

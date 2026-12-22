@@ -26,7 +26,7 @@ export default class ErrorBoundary extends Component {
         style={{ backgroundColor: "#131210", fontFamily: "var(--font-sans)" }}
       >
         <p style={{ color: "#ece6da", fontSize: "1.1rem" }}>No pudimos cargar esta página.</p>
-        <p style={{ color: "#9a9488", fontSize: "0.9rem", maxWidth: 320 }}>
+        <p style={{ color: "#ada597", fontSize: "0.9rem", maxWidth: 320 }}>
           Suele ser la conexión. Intenta de nuevo en un momento.
         </p>
         <button

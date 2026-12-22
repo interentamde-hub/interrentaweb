@@ -2,7 +2,7 @@
  * ZonesSection.jsx — InterRenta
  * ──────────────────────────────────────────────────────────────────────────────
  * "Dónde vivir": índice editorial de los municipios con página propia.
- * Cada fila: número, nombre en Bodoni, una línea que describe la zona,
+ * Cada fila: número, nombre en Fraunces, una línea que describe la zona,
  * cuántos inmuebles hay y la portada real de uno de ellos.
  * ──────────────────────────────────────────────────────────────────────────────
  */

@@ -77,7 +77,7 @@ export default function PropertyCard({ property, index = 0 }) {
 
           {/* Operación + estado */}
           <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4">
-            <span className="rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] backdrop-blur-md" style={{ color: "var(--brass-light)", background: "rgba(14,13,11,0.55)" }}>
+            <span className="rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] backdrop-blur-md" style={{ color: "var(--brass-light)", background: "rgba(14,13,11,0.55)" }}>
               {isRent ? "Arriendo" : "Venta"}
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] text-white/90 backdrop-blur-md" style={{ background: "rgba(14,13,11,0.55)" }}>
@@ -95,7 +95,7 @@ export default function PropertyCard({ property, index = 0 }) {
 
         {/* Datos */}
         <div className="pt-5">
-          <p className="truncate text-[10.5px] font-semibold uppercase tracking-[0.22em]" style={{ color: "var(--muted)" }}>
+          <p className="truncate text-[11.5px] font-semibold uppercase tracking-[0.22em]" style={{ color: "var(--muted)" }}>
             {niceType(property.property_type)}
             {place && <span className="font-normal normal-case tracking-normal"> · {place}</span>}
           </p>

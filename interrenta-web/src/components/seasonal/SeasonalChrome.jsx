@@ -1,7 +1,7 @@
 /**
  * SeasonalChrome.jsx — InterRenta (temporada de fin de año)
  * ──────────────────────────────────────────────────────────────────────────────
- *   • Franja superior (solo en el inicio), sobria: saludo en Bodoni cursiva,
+ *   • Franja superior (solo en el inicio), sobria: saludo en Fraunces cursiva,
  *     una estrella fina y un enlace. Se recoge al bajar y se puede cerrar
  *     (se recuerda hasta la próxima temporada).
  *   • Ícono de la pestaña con estrella dorada.
@@ -16,14 +16,6 @@ import { useLocation } from "react-router-dom";
 import { scrollToEl } from "../../lib/lenis";
 
 const BANNER_H = 38;
-
-function Star() {
-  return (
-    <svg width="9" height="9" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 0 C12.6 7.6 16.4 11.4 24 12 C16.4 12.6 12.6 16.4 12 24 C11.4 16.4 7.6 12.6 0 12 C7.6 11.4 11.4 7.6 12 0Z" fill="currentColor" />
-    </svg>
-  );
-}
 
 function dismissKey(season) {
   return `ir.franja.${season.phase}.${season.year}`;
@@ -78,7 +70,7 @@ export default function SeasonalChrome({ season }) {
       }}
     >
       <p className="flex items-center gap-3 truncate px-12 text-[12.5px]">
-        <span style={{ color: "var(--brass-deep)" }}><Star /></span>
+        <span className="text-[15px] leading-none" role="img" aria-label="Árbol de Navidad y casa">🎄🏠</span>
         <span className="ir-display text-[16px] italic" style={{ color: "var(--ink-text)" }}>
           {season.banner}
         </span>

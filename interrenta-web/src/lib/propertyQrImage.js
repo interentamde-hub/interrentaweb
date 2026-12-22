@@ -21,7 +21,7 @@ const INK = '#161616'
 const GREY = '#5a5a5a'
 const GOLD = '#d7af4d'       // líneas y acentos
 const GOLD_TEXT = '#9c7424'  // texto dorado legible en papel
-// La web usa Bodoni Moda + Hanken Grotesk; la tarjeta QR conserva su diseño
+// La web usa Fraunces + Hanken Grotesk; la tarjeta QR conserva su diseño
 // original con Cormorant + Inter, así que carga esas fuentes por su cuenta.
 let qrFontsCss = null
 function ensureQrFonts() {

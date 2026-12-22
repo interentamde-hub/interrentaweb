@@ -82,10 +82,10 @@ function MiniProperty({ p }) {
         <p className="text-sm font-semibold line-clamp-1" style={{ color: "#ece6da", fontFamily: SANS }}>
           {p.title}
         </p>
-        <p className="text-[11px] mb-1.5 line-clamp-1" style={{ color: "#9a9488", fontFamily: SANS }}>
+        <p className="text-[11px] mb-1.5 line-clamp-1" style={{ color: "#ada597", fontFamily: SANS }}>
           {[p.sector, p.subsector].filter(Boolean).join(", ") || "Oriente Antioqueño"}
         </p>
-        <div className="flex items-center gap-2 mb-2 text-[11px]" style={{ color: "#aaa397" }}>
+        <div className="flex items-center gap-2 mb-2 text-[11px]" style={{ color: "#bdb6a8" }}>
           {p.bedrooms ? <span>🛏️ {p.bedrooms}</span> : null}
           {p.bathrooms ? <span>🚿 {p.bathrooms}</span> : null}
           {p.area ? <span>📐 {p.area}m²</span> : null}
@@ -94,7 +94,7 @@ function MiniProperty({ p }) {
           <span className="font-bold" style={{ color: "#c9a45c", fontFamily: SERIF, fontSize: "1.05rem" }}>
             {fmt(p.price)}
             {p.contract_type === "arriendo" && (
-              <span className="text-[10px] font-normal" style={{ color: "#9a9488" }}> /mes</span>
+              <span className="text-[10px] font-normal" style={{ color: "#ada597" }}> /mes</span>
             )}
           </span>
         </div>
@@ -360,7 +360,7 @@ export default function AssistantChat({ externalQuery }) {
               <p className="text-sm font-semibold mb-1" style={{ color: "#ece6da", fontFamily: SANS }}>
                 ¿Quieres que un asesor te contacte?
               </p>
-              <p className="text-xs mb-3" style={{ color: "#9a9488", fontFamily: SANS }}>
+              <p className="text-xs mb-3" style={{ color: "#ada597", fontFamily: SANS }}>
                 Déjanos tus datos y te escribimos con las mejores opciones.
               </p>
               <form onSubmit={submitLead} className="space-y-2">

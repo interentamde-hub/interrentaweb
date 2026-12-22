@@ -48,7 +48,7 @@ function SocialRow({ size = 'w-11 h-11' }) {
           rel="noopener noreferrer"
           aria-label={label}
           data-cursor="hover"
-          className={`${size} flex items-center justify-center rounded-full border border-[#c9a45c]/25 text-[#aaa397] transition-colors hover:border-[#c9a45c] hover:bg-[#c9a45c] hover:text-[#131210]`}
+          className={`${size} flex items-center justify-center rounded-full border border-[#c9a45c]/25 text-[#bdb6a8] transition-colors hover:border-[#c9a45c] hover:bg-[#c9a45c] hover:text-[#131210]`}
         >
           <Icon className="w-[18px] h-[18px]" />
         </a>
@@ -162,7 +162,7 @@ export default function Navbar() {
                           </span>
                           <span className="flex-1 min-w-0">
                             <span className="block text-[15px] font-medium text-[#ece6da]" style={{ fontFamily: SANS }}>{item.label}</span>
-                            <span className="block text-xs text-[#9a9488]" style={{ fontFamily: SANS }}>{item.hint}</span>
+                            <span className="block text-xs text-[#ada597]" style={{ fontFamily: SANS }}>{item.hint}</span>
                           </span>
                           <ChevronRight size={18} className="text-[#6b7280]" />
                         </NavLink>
@@ -272,7 +272,7 @@ export default function Navbar() {
                           >
                             {item.label}
                           </span>
-                          <span className="mt-1.5 block text-[13px] text-[#9a9488]" style={{ fontFamily: SANS }}>
+                          <span className="mt-1.5 block text-[13px] text-[#ada597]" style={{ fontFamily: SANS }}>
                             {item.hint}
                           </span>
                         </span>

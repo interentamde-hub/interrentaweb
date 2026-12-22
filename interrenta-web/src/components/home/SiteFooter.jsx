@@ -8,7 +8,7 @@
  * ──────────────────────────────────────────────────────────────────────────────
  */
 
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Reveal from "./Reveal";
 import { WhatsAppIcon } from "../ui/BrandIcons";
 import { EMAIL, PHONE_DISPLAY, INSTAGRAM_URL, FACEBOOK_URL, whatsappUrl } from "../../lib/contact";
@@ -43,7 +43,7 @@ function SeasonLetter() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-3 border sm:inset-4" style={{ borderColor: "rgba(138,106,47,0.35)" }} />
           <div className="flex items-center justify-center gap-4" style={{ color: "var(--brass-deep)" }}>
             <span className="h-px w-10" style={{ background: "currentColor", opacity: 0.5 }} />
-            <Star size={16} />
+            <span className="text-[1.7rem] leading-none" role="img" aria-label="Árbol de Navidad y casa">🎄🏠</span>
             <span className="h-px w-10" style={{ background: "currentColor", opacity: 0.5 }} />
           </div>
           <p className="mt-6 text-[0.7rem] font-semibold uppercase tracking-[0.3em]" style={{ color: "var(--brass-deep)" }}>
@@ -65,10 +65,19 @@ function SeasonLetter() {
   );
 }
 
-export default function SiteFooter() {
+/** Ancla de la home: en el inicio desliza; desde otra página vuelve a "/". */
+function HomeLink({ id, children }) {
+  const { pathname } = useLocation();
+  if (pathname === "/") return <a href={`#${id}`} className="ir-link-quiet">{children}</a>;
+  return <Link to={`/#${id}`} className="ir-link-quiet">{children}</Link>;
+}
+
+/** compact: solo el pie (sin el llamado final ni la carta), para otras páginas. */
+export default function SiteFooter({ compact = false }) {
   const year = new Date().getFullYear();
   return (
     <>
+      {!compact && (<>
       {/* ── Llamado final ─────────────────────────────────────────────────── */}
       <section id="contacto" className="px-5 sm:px-8 py-24 sm:py-36" style={{ background: "var(--ink)" }}>
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-12 lg:items-end">
@@ -103,6 +112,7 @@ export default function SiteFooter() {
       </section>
 
       <SeasonLetter />
+      </>)}
 
       {/* ── Pie ──────────────────────────────────────────────────────────── */}
       <footer className="px-5 sm:px-8 pt-20 pb-28 sm:pb-12" style={{ background: "var(--ink)", borderTop: "1px solid var(--line)" }}>
@@ -120,10 +130,10 @@ export default function SiteFooter() {
             <nav className="lg:col-span-2" aria-label="Secciones">
               <p className="text-[0.7rem] font-semibold uppercase tracking-[0.24em]" style={{ color: "var(--brass)" }}>Explora</p>
               <ul className="mt-5 space-y-3 text-[0.95rem]" style={{ color: "var(--text)" }}>
-                <li><a href="#propiedades" className="ir-link-quiet">Propiedades</a></li>
-                <li><a href="#servicios" className="ir-link-quiet">Servicios</a></li>
+                <li><HomeLink id="propiedades">Propiedades</HomeLink></li>
+                <li><HomeLink id="servicios">Servicios</HomeLink></li>
                 <li><Link to="/nosotros" className="ir-link-quiet">Nosotros</Link></li>
-                <li><a href="#contacto" className="ir-link-quiet">Contacto</a></li>
+                <li><HomeLink id="contacto">Contacto</HomeLink></li>
               </ul>
             </nav>
 

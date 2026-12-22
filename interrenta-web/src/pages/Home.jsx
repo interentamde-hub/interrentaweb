@@ -5,7 +5,7 @@
  *   Hero cinematográfico → Bienvenida + buscador (marfil) → Catálogo →
  *   Manifiesto y cifras (marfil) → Zonas → Servicios (marfil) → Tu asesor →
  *   El proceso (verde montaña) → Contacto + pie.
- * Tipografía y colores: tokens en index.css (Bodoni Moda + Hanken Grotesk).
+ * Tipografía y colores: tokens en index.css (Fraunces + Hanken Grotesk).
  * ──────────────────────────────────────────────────────────────────────────────
  */
 

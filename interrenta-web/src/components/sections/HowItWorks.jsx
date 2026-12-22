@@ -2,7 +2,7 @@
  * HowItWorks.jsx — InterRenta
  * ──────────────────────────────────────────────────────────────────────────────
  * "El proceso": tres pasos sobre verde montaña, con numerales grandes en
- * Bodoni y una línea fina que se traza al entrar en pantalla.
+ * Fraunces y una línea fina que se traza al entrar en pantalla.
  * ──────────────────────────────────────────────────────────────────────────────
  */
 
