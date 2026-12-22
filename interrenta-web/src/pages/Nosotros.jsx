@@ -1,17 +1,25 @@
 /**
  * Nosotros.jsx — InterRenta
- * Perfil tipo Linktree del asesor. Entra por "la casa" (el techo, la chimenea
- * y la llama del logo): se toca la puerta, se abre y la cámara entra. Adentro,
- * un bento con WhatsApp, redes, propiedades disponibles en vivo y aliados.
- * /perfil redirige aquí; es la página del QR.
+ * ──────────────────────────────────────────────────────────────────────────────
+ * Página del asesor (y del QR; /perfil redirige aquí). Entra por "la casa"
+ * (el techo, la chimenea y la llama del logo): se toca la puerta, se abre y
+ * la cámara entra. Adentro, en el estilo editorial del sitio:
+ *   • Portada: retrato en arco, nombre y WhatsApp.
+ *   • "Encuéntrame": índice de canales (WhatsApp, redes, aliado, correo).
+ *   • Inventario en vivo: cuántos inmuebles hay hoy y los tres más nuevos.
+ *   • Cierre con la promesa de la casa.
+ * ──────────────────────────────────────────────────────────────────────────────
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
 
 import Seo from "../components/common/Seo";
+import Navbar from "../components/layout/Navbar";
+import SiteFooter from "../components/home/SiteFooter";
+import PropertyCard from "../components/property/PropertyCard";
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from "../components/ui/BrandIcons";
+import { ArrowOut, ArrowLong, Mail } from "../components/ui/Icons";
 import { getLenis } from "../lib/lenis";
 import {
   ALLIES,
@@ -23,38 +31,16 @@ import {
 } from "../lib/contact";
 import { getLatestAvailable } from "../services/property.service";
 import retrato from "../assets/retrato-asesor.webp";
-import logoLight from "../assets/logo-interrenta-light.png";
 import "./nosotros.css";
 
 const AGENT_NAME = "Iván Toro";
+const AGENT_FULL = "Iván Darío Toro";
 // La casa vuelve a salir si pasó media hora: en Android una pestaña conserva la
 // sesión por días, y "una vez por sesión" la dejaba sin verse casi nunca.
 const INTRO_SEEN_KEY = "ir_casa_vista_at";
 const INTRO_REPEAT_MS = 30 * 60 * 1000;
 const AUTO_OPEN_MS = 3500;
 const INSTAGRAM_HANDLE = `@${INSTAGRAM_URL.split("/").filter(Boolean).pop()}`;
-
-const cop = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
-
-// Los sectores vienen como se escribieron en el admin ("MEDELLIN", "El Retiro Antioquia").
-const tidy = (s) =>
-  (s || "")
-    .replace(/\bantioquia\b/gi, "")
-    .trim()
-    .toLowerCase()
-    .replace(/(^|\s)\p{L}/gu, (m) => m.toUpperCase());
-
-function propertyLines(p) {
-  const where = [tidy(p.subsector), tidy(p.sector)].filter(Boolean).join(" · ");
-  const specs = [
-    tidy(p.property_type),
-    p.bedrooms ? `${p.bedrooms} hab` : null,
-    p.area ? `${p.area} m²` : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-  return { where, specs };
-}
 
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -169,6 +155,10 @@ function HouseIntro({ calm, onReveal, onDone }) {
 }
 
 // ─── Página ──────────────────────────────────────────────────────────────────
+function MonoMark({ children }) {
+  return <span className="ir-display text-[1.15rem] italic leading-none">{children}</span>;
+}
+
 export default function Nosotros() {
   const [calm] = useState(prefersReducedMotion);
   const [introOn, setIntroOn] = useState(introDue);
@@ -180,15 +170,6 @@ export default function Nosotros() {
     getLatestAvailable(3).then(({ data, count, error }) => {
       if (!error) setListing({ items: data || [], count: count || 0 });
     });
-  }, []);
-
-  // El <body> del sitio es oscuro; aquí el rebote del scroll debe verse marfil.
-  useEffect(() => {
-    const prev = document.body.style.backgroundColor;
-    document.body.style.backgroundColor = "#faf8f4";
-    return () => {
-      document.body.style.backgroundColor = prev;
-    };
   }, []);
 
   // Sin scroll mientras la casa está delante (Lenis en escritorio, nativo en móvil).
@@ -219,146 +200,175 @@ export default function Nosotros() {
   const hasListing = listing.count > 0;
   const ally = ALLIES[0];
 
+  const channels = [
+    { label: "WhatsApp", name: "Escríbeme", meta: PHONE_DISPLAY, href: whatsappUrl(), Icon: () => <WhatsAppIcon className="h-[22px] w-[22px]" />, external: true },
+    { label: "Instagram", name: INSTAGRAM_HANDLE, meta: "Publicaciones y novedades", href: INSTAGRAM_URL, Icon: () => <InstagramIcon className="h-[21px] w-[21px]" />, external: true },
+    { label: "Facebook", name: "InterRenta", meta: "Síguenos", href: FACEBOOK_URL, Icon: () => <FacebookIcon className="h-[21px] w-[21px]" />, external: true },
+    { label: "Aliado", name: ally.name, meta: "Portal inmobiliario", href: ally.url, Icon: () => <MonoMark>m²</MonoMark>, external: true },
+    { label: "Correo", name: EMAIL, meta: "Para documentos y propuestas", href: `mailto:${EMAIL}`, Icon: () => <Mail size={21} />, small: true },
+  ];
+
   return (
-    <div className="ir-perfil">
+    <div style={{ background: "var(--ink)" }}>
       <Seo
         title={`${AGENT_NAME} · InterRenta — WhatsApp, redes y propiedades`}
-        description={`Habla con ${AGENT_NAME} de InterRenta por WhatsApp, síguelo en Instagram y Facebook y mira las propiedades disponibles en arriendo y venta.`}
+        description={`Habla con ${AGENT_NAME} de InterRenta por WhatsApp, síguelo en Instagram y Facebook y mira las propiedades disponibles en arriendo y venta en Medellín y el Oriente Antioqueño.`}
         path="/nosotros"
       />
 
       {introOn && <HouseIntro key={introKey} calm={calm} onReveal={reveal} onDone={finishIntro} />}
 
-      <main className={`ir-inside ${shown ? "is-shown" : "is-waiting"}`}>
-        <div className="ir-topbar ir-rise" style={{ animationDelay: "0.05s" }}>
-          <Link to="/" aria-label="InterRenta — inicio">
-            <img src={logoLight} alt="InterRenta" />
-          </Link>
-          <div className="ir-topbar-actions">
-            <button type="button" className="ir-pill" onClick={replay}>
-              ↺ Ver la entrada
-            </button>
-            <Link to="/" className="ir-pill">
-              Sitio web
-            </Link>
-          </div>
-        </div>
+      <Navbar />
 
-        <section className="ir-hero">
-          <div className="ir-portrait ir-rise" style={{ animationDelay: "0.1s" }}>
-            <img src={retrato} alt={`${AGENT_NAME}, asesor inmobiliario de InterRenta`} width={600} height={800} />
-            <div className="ir-badge">
-              <span className="ir-dot" />
-              Disponible hoy
+      <main className={`ir-inside ${shown ? "is-shown" : "is-waiting"}`}>
+        {/* ── Portada ─────────────────────────────────────────────────────── */}
+        <section className="relative overflow-hidden px-5 pb-20 pt-32 sm:px-8 sm:pb-28 lg:pt-40">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-10 h-[38rem] w-[38rem] rounded-full opacity-[0.12]" style={{ background: "radial-gradient(circle, var(--brass), transparent 65%)" }} />
+          <div className="relative mx-auto grid max-w-7xl items-end gap-12 lg:grid-cols-12 lg:gap-16">
+            <div className="ir-rise mx-auto w-full max-w-[22rem] lg:col-span-5 lg:max-w-none" style={{ animationDelay: "0.1s" }}>
+              <div className="relative">
+                {/* Arco: la puerta de la casa */}
+                <div aria-hidden="true" className="absolute -inset-3 rounded-t-full border sm:-inset-4" style={{ borderColor: "rgba(201,164,92,0.45)", borderBottom: "none" }} />
+                <div className="relative aspect-[4/5] overflow-hidden rounded-t-full" style={{ background: "var(--carbon)" }}>
+                  <img src={retrato} alt={`${AGENT_FULL}, asesor inmobiliario de InterRenta`} width={600} height={800} className="h-full w-full object-cover object-[50%_18%]" />
+                  <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3" style={{ background: "linear-gradient(to top, rgba(14,13,11,0.75), transparent)" }} />
+                </div>
+                <span className="absolute -bottom-4 left-1/2 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-[0.82rem] font-semibold shadow-xl" style={{ background: "var(--ivory)", color: "var(--ink-text)" }}>
+                  <span className="relative flex h-2.5 w-2.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-60" />
+                    <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
+                  </span>
+                  Disponible hoy
+                </span>
+              </div>
             </div>
-          </div>
-          <div className="ir-rise" style={{ animationDelay: "0.2s" }}>
-            <div className="ir-eyebrow">InterRenta · Bienes raíces</div>
-            <h1>{AGENT_NAME}</h1>
-            <p>
-              Te acompaño a encontrar, arrendar o vender tu inmueble —{" "}
-              <em>de la búsqueda al cierre.</em>
-            </p>
+
+            <div className="lg:col-span-7 lg:pb-6">
+              <span className="ir-rise ir-eyebrow" style={{ animationDelay: "0.2s" }}>Asesor inmobiliario · InterRenta</span>
+              <h1 className="ir-rise ir-display mt-7 text-[3.6rem] leading-[0.92] sm:text-[5.5rem] lg:text-[7rem]" style={{ color: "var(--text)", animationDelay: "0.28s" }}>
+                Iván Darío <em>Toro</em>
+              </h1>
+              <p className="ir-rise mt-8 max-w-xl text-[1.12rem] leading-[1.7]" style={{ color: "var(--muted)", animationDelay: "0.36s" }}>
+                Te acompaño a encontrar, arrendar o vender tu inmueble en Medellín, su área
+                metropolitana y el Oriente Antioqueño. <span className="ir-display italic" style={{ color: "var(--brass-light)" }}>De la búsqueda al cierre.</span>
+              </p>
+              <div className="ir-rise mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-7" style={{ animationDelay: "0.44s" }}>
+                <a
+                  href={whatsappUrl("Hola Iván, vengo de tu página. Me gustaría hablar contigo sobre un inmueble.")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor="hover"
+                  className="group inline-flex h-14 items-center justify-center gap-3 rounded-full px-8 text-[1rem] font-semibold transition-colors duration-300 hover:bg-[var(--brass-light)]"
+                  style={{ background: "var(--brass)", color: "var(--ink)" }}
+                >
+                  <WhatsAppIcon className="h-5 w-5" />
+                  Escríbeme por WhatsApp
+                  <ArrowLong size={18} className="transition-transform duration-300 group-hover:translate-x-1" />
+                </a>
+                <p className="text-center text-[0.95rem] sm:text-left" style={{ color: "var(--muted)" }}>
+                  o llama al <a href="tel:+573195227378" className="ir-link" style={{ color: "var(--text)" }}>{PHONE_DISPLAY}</a>
+                </p>
+              </div>
+              <button type="button" onClick={replay} data-cursor="hover" className="ir-rise mt-8 text-[0.85rem] underline decoration-[rgba(201,164,92,0.4)] underline-offset-4 transition-colors hover:text-[var(--brass-light)]" style={{ color: "var(--muted)", animationDelay: "0.5s" }}>
+                Ver otra vez la entrada
+              </button>
+            </div>
           </div>
         </section>
 
-        <div className={`ir-bento ${hasListing ? "" : "no-props"}`}>
-          <a className="ir-tile ir-wa ir-rise" style={{ animationDelay: "0.3s" }} href={whatsappUrl()} target="_blank" rel="noopener noreferrer" data-cursor="hover">
-            <WhatsAppIcon className="w-[58px] h-[58px]" />
-            <span className="ir-arrow"><ArrowUpRight size={16} /></span>
-            <div>
-              <h2>
-                Escríbeme por
-                <br />
-                WhatsApp
-              </h2>
-              <div className="ir-wa-meta">
-                <span>{PHONE_DISPLAY}</span>
-                <span>· Respuesta en minutos</span>
+        {/* ── Canales ─────────────────────────────────────────────────────── */}
+        <section className="ir-on-ivory px-5 py-20 sm:px-8 sm:py-28" style={{ background: "var(--ivory)" }}>
+          <div className="mx-auto max-w-7xl">
+            <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
+              <div className="lg:col-span-7">
+                <span className="ir-eyebrow">Encuéntrame</span>
+                <h2 className="ir-display mt-7 text-[2.6rem] sm:text-6xl">Donde <em>prefieras</em>.</h2>
               </div>
+              <p className="text-[1rem] leading-[1.75] lg:col-span-4 lg:col-start-9" style={{ color: "var(--ink-muted)" }}>
+                Respondo personalmente. Si es para visitar un inmueble, WhatsApp es lo más rápido.
+              </p>
             </div>
-          </a>
 
-          {hasListing && (
-            <Link className="ir-tile ir-stat ir-rise" style={{ animationDelay: "0.36s" }} to="/#propiedades" data-cursor="hover">
-              <div className="ir-live">
-                <span className="ir-dot" />
-                En vivo
-              </div>
-              <div>
-                <div className="ir-stat-num">{listing.count}</div>
-                <div className="ir-title" style={{ fontWeight: 500 }}>
-                  {listing.count === 1 ? "propiedad disponible" : "propiedades"}
-                  <br />
-                  {listing.count === 1 ? "hoy" : "disponibles hoy"}
+            <ul className="mt-14 border-t" style={{ borderColor: "rgba(19,18,16,0.14)" }}>
+              {channels.map(({ label, name, meta, href, Icon, external, small }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    data-cursor="hover"
+                    className="group grid grid-cols-[2.75rem_1fr_auto] items-center gap-4 border-b py-6 sm:grid-cols-[3rem_9rem_1fr_auto_3.5rem] sm:gap-8 sm:py-7"
+                    style={{ borderColor: "rgba(19,18,16,0.14)" }}
+                  >
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full border transition-colors duration-300 group-hover:border-[var(--brass-deep)] group-hover:bg-[var(--ink-text)] group-hover:text-[var(--ivory)]" style={{ borderColor: "rgba(19,18,16,0.2)", color: "var(--ink-text)" }}>
+                      <Icon />
+                    </span>
+                    <span className="hidden text-[0.72rem] font-semibold uppercase tracking-[0.24em] sm:block" style={{ color: "var(--brass-deep)" }}>{label}</span>
+                    <span className="min-w-0">
+                      <span className="block text-[0.7rem] font-semibold uppercase tracking-[0.22em] sm:hidden" style={{ color: "var(--brass-deep)" }}>{label}</span>
+                      <span className={`ir-display block truncate leading-[1.05] transition-all duration-500 group-hover:translate-x-1 group-hover:italic group-hover:text-[var(--brass-deep)] ${small ? "text-[1.25rem] sm:text-[2rem]" : "text-[1.7rem] sm:text-[2.6rem]"}`} style={{ color: "var(--ink-text)" }}>
+                        {name}
+                      </span>
+                    </span>
+                    <span className="hidden text-[0.92rem] lg:block" style={{ color: "var(--ink-muted)" }}>{meta}</span>
+                    <span className="hidden h-12 w-12 items-center justify-center justify-self-end rounded-full border transition-all duration-300 group-hover:rotate-45 group-hover:border-transparent group-hover:bg-[var(--brass)] sm:flex" style={{ borderColor: "rgba(19,18,16,0.2)", color: "var(--ink-text)" }}>
+                      <ArrowOut size={18} />
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* ── Inventario en vivo ──────────────────────────────────────────── */}
+        {hasListing && (
+          <section className="px-5 py-20 sm:px-8 sm:py-28" style={{ background: "var(--carbon)" }}>
+            <div className="mx-auto max-w-7xl">
+              <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+                <div className="flex items-end gap-6">
+                  <span className="ir-display text-[6.5rem] leading-[0.8] sm:text-[9rem]" style={{ color: "var(--brass)" }}>{listing.count}</span>
+                  <div className="pb-2">
+                    <span className="inline-flex items-center gap-2 text-[0.72rem] font-semibold uppercase tracking-[0.24em]" style={{ color: "var(--muted)" }}>
+                      <span className="h-2 w-2 rounded-full bg-green-500" /> En vivo
+                    </span>
+                    <p className="ir-display mt-2 text-[1.8rem] leading-[1.05] sm:text-[2.4rem]" style={{ color: "var(--text)" }}>
+                      {listing.count === 1 ? "inmueble disponible" : "inmuebles disponibles"} <em>hoy</em>
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </Link>
-          )}
-
-          <a className="ir-tile ir-ig ir-rise" style={{ animationDelay: "0.42s" }} href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" data-cursor="hover">
-            <InstagramIcon className="ir-social-icon" />
-            <span className="ir-arrow"><ArrowUpRight size={16} /></span>
-            <div className="ir-label">Instagram</div>
-            <div className="ir-title">{INSTAGRAM_HANDLE}</div>
-          </a>
-
-          <a className="ir-tile ir-fb ir-rise" style={{ animationDelay: "0.48s" }} href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer" data-cursor="hover">
-            <FacebookIcon className="ir-social-icon" />
-            <span className="ir-arrow"><ArrowUpRight size={16} /></span>
-            <div className="ir-label">Facebook</div>
-            <div className="ir-title">InterRenta</div>
-          </a>
-
-          {hasListing && (
-            <section className="ir-tile ir-props ir-rise" style={{ animationDelay: "0.54s" }}>
-              <div className="ir-props-head">
-                <h3>Disponibles ahora</h3>
-                <Link to="/#propiedades" data-cursor="hover">
-                  Ver las {listing.count} →
+                <Link to="/#propiedades" data-cursor="hover" className="group inline-flex items-center gap-3 text-[1rem] font-medium" style={{ color: "var(--text)" }}>
+                  <span className="ir-link">Ver todo el catálogo</span>
+                  <ArrowLong size={20} className="transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
               </div>
-              <div className="ir-props-grid">
-                {listing.items.map((p) => {
-                  const { where, specs } = propertyLines(p);
-                  const rent = p.contract_type === "arriendo";
-                  return (
-                    <Link key={p.code} className="ir-prop" to={`/propiedades/${p.code}`} data-cursor="hover">
-                      <div className="ir-prop-img">
-                        {p.cover_url && <img src={p.cover_url} alt={p.title || p.code} loading="lazy" />}
-                        <span className="ir-chip">
-                          {p.code} · {rent ? "Arriendo" : "Venta"}
-                        </span>
-                      </div>
-                      <div className="ir-price">
-                        {cop.format(p.price)} {rent && <small>/ mes</small>}
-                      </div>
-                      {where && <div className="ir-where">{where}</div>}
-                      {specs && <div className="ir-specs">{specs}</div>}
-                    </Link>
-                  );
-                })}
+              <div className="mt-14 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+                {listing.items.map((p, i) => (
+                  <PropertyCard key={p.code} property={p} index={i} />
+                ))}
               </div>
-            </section>
-          )}
-
-          <a className="ir-tile ir-m2 ir-rise" style={{ animationDelay: "0.6s" }} href={ally.url} target="_blank" rel="noopener noreferrer" data-cursor="hover">
-            <div className="ir-m2-mark">m²</div>
-            <div>
-              <div className="ir-label">Aliado</div>
-              <div className="ir-m2-name">{ally.name}</div>
             </div>
-            <span className="ir-arrow"><ArrowUpRight size={16} /></span>
-          </a>
+          </section>
+        )}
 
-          <a className="ir-tile ir-mail ir-rise" style={{ animationDelay: "0.66s" }} href={`mailto:${EMAIL}`} data-cursor="hover">
-            <div className="ir-label">Correo</div>
-            <div className="ir-title">{EMAIL}</div>
-          </a>
-        </div>
-
-        <footer className="ir-footer">© {new Date().getFullYear()} InterRenta</footer>
+        {/* ── Cierre ──────────────────────────────────────────────────────── */}
+        <section className="px-5 py-24 sm:px-8 sm:py-32" style={{ background: "var(--pine)" }}>
+          <figure className="mx-auto max-w-4xl text-center">
+            <span aria-hidden="true" className="ir-display block text-[6rem] leading-[0.5]" style={{ color: "var(--brass)" }}>“</span>
+            <blockquote className="ir-display mt-6 text-[2.2rem] leading-[1.12] sm:text-[3.6rem]" style={{ color: "var(--text)" }}>
+              Tu tranquilidad y confianza son <em>nuestra prioridad</em>.
+            </blockquote>
+            <figcaption className="mt-10 flex items-center justify-center gap-4">
+              <img src={retrato} alt="" className="h-14 w-14 rounded-full border object-cover object-top" style={{ borderColor: "var(--brass)" }} />
+              <span className="text-left">
+                <span className="ir-display block text-[1.3rem] italic" style={{ color: "var(--brass-light)" }}>{AGENT_FULL}</span>
+                <span className="block text-[0.72rem] uppercase tracking-[0.24em]" style={{ color: "var(--muted)" }}>InterRenta · Bienes raíces</span>
+              </span>
+            </figcaption>
+          </figure>
+        </section>
       </main>
+
+      <SiteFooter compact />
     </div>
   );
 }

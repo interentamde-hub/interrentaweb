@@ -1,17 +1,14 @@
 /**
  * Spotlight.jsx — InterRenta
  * ──────────────────────────────────────────────────────────────────────────────
- * "En vitrina" como historias: cada inmueble destacado es una historia y
- * cada foto suya un cuadro.
- *   • Fila de burbujas arriba (anillo dorado = aún no vista).
- *   • Visor vertical 9:16 con barras de progreso por foto; en escritorio
- *     se ven las historias vecinas a los lados.
- *   • Toque a la derecha avanza, a la izquierda retrocede, mantener
- *     presionado pausa y deslizar cambia de inmueble. Flechas del teclado.
- *   • Abajo, como respuesta a la historia: "Enviar mensaje a Iván" (WhatsApp)
- *     y compartir.
- * El progreso es una animación CSS: al pausarla se congela y al terminar
- * avanza (sin temporizadores que se desincronicen).
+ * "En vitrina": las fichas de los inmuebles destacados colgadas como en el
+ * escaparate de una inmobiliaria. Cada ficha es una foto con su rótulo
+ * impreso en papel marfil (código, título, precio) y una pinza de latón.
+ *   • La ficha del centro está al frente; las vecinas se asoman a los lados.
+ *   • Avanza sola mientras está en pantalla (la línea dorada marca el tiempo)
+ *     y en la ficha del frente se suceden sus fotos.
+ *   • Deslizar, flechas, teclado o tocar una vecina para traerla al frente.
+ *   • Se pausa al pasar el mouse o mantener presionado.
  * ──────────────────────────────────────────────────────────────────────────────
  */
 
@@ -19,14 +16,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
 import { WhatsAppIcon } from "../ui/BrandIcons";
-import { Bed, Bath, Area, Pin, ArrowLong, ArrowOut, Send, Pause, Play } from "../ui/Icons";
+import { Bed, Bath, Area, Pin, ArrowLong } from "../ui/Icons";
 import { whatsappUrl } from "../../lib/contact";
 import Reveal from "./Reveal";
 
-const FRAME_MS = 5200;
-const MAX_STORIES = 6;
-const MAX_FRAMES = 4;
-const HOLD_MS = 220;
+const SLIDE_MS = 6500;
+const MAX_ITEMS = 6;
+const MAX_PHOTOS = 4;
+const EASE = [0.22, 1, 0.36, 1];
 
 function nice(s) {
   if (!s) return "";
@@ -36,416 +33,340 @@ function nice(s) {
 }
 
 const money = (n) => (n ? `$${Number(n).toLocaleString("es-CO")}` : "Consultar");
-const photosOf = (p) => [...new Set([p.cover_url, ...(p.gallery || [])].filter(Boolean))].slice(0, MAX_FRAMES);
+const two = (n) => String(n).padStart(2, "0");
+const photosOf = (p) => [...new Set([p.cover_url, ...(p.gallery || [])].filter(Boolean))].slice(0, MAX_PHOTOS);
 
-/** Burbuja redonda con anillo: dorado si no se ha visto. */
-function Bubble({ p, active, seen, onClick, i }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      data-cursor="hover"
-      aria-label={`Ver historia ${i + 1}: ${p.title}`}
-      aria-current={active || undefined}
-      className="group flex w-[4.6rem] flex-shrink-0 flex-col items-center gap-2 sm:w-[5.4rem]"
-    >
-      <span
-        className={`block rounded-full p-[2.5px] transition-transform duration-300 group-hover:scale-105 ${active ? "scale-105" : ""}`}
-        style={{
-          background: seen && !active
-            ? "rgba(255,255,255,0.22)"
-            : "conic-gradient(from 210deg, var(--brass-deep), var(--brass-light), var(--brass), var(--brass-deep))",
-        }}
-      >
-        <span className="block rounded-full p-[2.5px]" style={{ background: "var(--ink)" }}>
-          <img
-            src={p.cover_url}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            className="block h-[3.6rem] w-[3.6rem] rounded-full object-cover sm:h-[4.3rem] sm:w-[4.3rem]"
-          />
-        </span>
-      </span>
-      <span className={`w-full truncate text-center text-[0.78rem] ${active ? "text-white" : "text-white/60"}`}>
-        {nice(p.sector) || p.code}
-      </span>
-    </button>
-  );
+/** Posición en el anillo: 0 = al frente, ±1 vecinas, ±2 al fondo. */
+function ringOffset(i, active, n) {
+  let d = (i - active) % n;
+  if (d > n / 2) d -= n;
+  if (d < -n / 2) d += n;
+  return d;
 }
 
-/** Historia vecina (solo escritorio): portada atenuada que se puede abrir. */
-function SideStory({ p, onClick, side }) {
-  if (!p) return <div className="hidden w-[14rem] flex-shrink-0 xl:block" />;
+/** La ficha impresa. */
+function Ficha({ p, photo, front, photoIndex, photoCount }) {
+  const isRent = p.contract_type === "arriendo";
+  const place = [nice(p.subsector), nice(p.sector)].filter(Boolean).join(", ");
+  const facts = [
+    p.bedrooms && { Icon: Bed, text: `${p.bedrooms}` },
+    p.bathrooms && { Icon: Bath, text: `${p.bathrooms}` },
+    p.area && { Icon: Area, text: `${p.area} m²` },
+  ].filter(Boolean);
+
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      data-cursor="hover"
-      aria-label={`${side === "prev" ? "Historia anterior" : "Siguiente historia"}: ${p.title}`}
-      className="group relative hidden aspect-[9/16] w-[14rem] flex-shrink-0 overflow-hidden rounded-[1.1rem] xl:block"
-    >
-      <img src={p.cover_url} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-      <span className="absolute inset-0 bg-black/60 transition-colors duration-500 group-hover:bg-black/40" />
-      <span className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 flex-col items-center gap-3 px-4 text-center">
-        <span className="rounded-full p-[2px]" style={{ background: "var(--brass)" }}>
-          <img src={p.cover_url} alt="" className="h-14 w-14 rounded-full border-2 object-cover" style={{ borderColor: "var(--ink)" }} />
-        </span>
-        <span className="text-[0.95rem] font-semibold text-white">{nice(p.sector) || p.code}</span>
-        <span className="text-[0.78rem] text-white/70">{p.contract_type === "arriendo" ? "En arriendo" : "En venta"}</span>
+    <div className="relative">
+      {/* Pinza de latón */}
+      <span aria-hidden="true" className="absolute -top-3 left-1/2 z-10 h-6 w-12 -translate-x-1/2 rounded-[3px]" style={{ background: "linear-gradient(180deg, #e3c88e, #a88442 60%, #7d6130)", boxShadow: "0 3px 6px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,245,220,0.6)" }}>
+        <span className="absolute inset-x-2 top-1/2 h-px" style={{ background: "rgba(60,40,10,0.45)" }} />
       </span>
-    </button>
+
+      <div className="overflow-hidden rounded-[3px] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.85)]" style={{ background: "#f6f1e6" }}>
+        {/* Foto */}
+        <div className="relative aspect-[4/5] overflow-hidden bg-black">
+          <AnimatePresence initial={false}>
+            <motion.img
+              key={photo}
+              src={photo}
+              alt={front ? `${p.title} – foto ${photoIndex + 1}` : ""}
+              draggable={false}
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 h-full w-full select-none object-cover"
+              initial={{ opacity: 0, scale: 1.02 }}
+              animate={{ opacity: 1, scale: front ? 1.09 : 1.02 }}
+              exit={{ opacity: 0 }}
+              transition={{ opacity: { duration: 0.7 }, scale: { duration: SLIDE_MS / 1000, ease: "linear" } }}
+            />
+          </AnimatePresence>
+          <span
+            className="absolute left-3 top-3 rounded-[2px] px-2.5 py-1 text-[0.66rem] font-semibold uppercase tracking-[0.18em]"
+            style={{ background: isRent ? "var(--ivory)" : "var(--brass)", color: "var(--ink)" }}
+          >
+            {isRent ? "Arriendo" : "Venta"}
+          </span>
+          {front && photoCount > 1 && (
+            <span className="ir-num absolute bottom-3 right-3 rounded-full bg-black/55 px-2.5 py-0.5 text-[0.75rem] text-white/90 backdrop-blur-sm">
+              {photoIndex + 1}/{photoCount}
+            </span>
+          )}
+        </div>
+
+        {/* Rótulo impreso */}
+        <div className="ir-on-ivory relative px-4 pb-4 pt-3.5 sm:px-5 sm:pb-5">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-1.5 border" style={{ borderColor: "rgba(138,106,47,0.22)" }} />
+          <p className="flex items-center justify-between gap-3 text-[0.66rem] font-semibold uppercase tracking-[0.2em]" style={{ color: "var(--brass-deep)" }}>
+            <span className="truncate">{nice(p.property_type) || "Inmueble"} · {nice(p.sector) || "Antioquia"}</span>
+            <span className="ir-num flex-shrink-0 tracking-normal">{p.code}</span>
+          </p>
+          <h3 className="ir-display mt-2 line-clamp-2 h-[2.4em] overflow-hidden text-[1.18rem] leading-[1.2] sm:text-[1.3rem]" style={{ color: "var(--ink-text)" }}>
+            {p.title}
+          </h3>
+          <div className="mt-3 flex flex-wrap items-end justify-between gap-x-3 gap-y-1.5 border-t pt-3" style={{ borderColor: "rgba(19,18,16,0.12)" }}>
+            <p className="leading-none">
+              <span className="ir-num text-[1.35rem] sm:text-[1.5rem]" style={{ color: "var(--ink-text)" }}>{money(p.price)}</span>
+              {isRent && p.price ? <span className="ml-1 text-[0.75rem]" style={{ color: "var(--ink-muted)" }}>/mes</span> : null}
+            </p>
+            {facts.length > 0 && (
+              <p className="flex gap-2.5 whitespace-nowrap text-[0.78rem]" style={{ color: "var(--ink-muted)" }}>
+                {facts.map(({ Icon, text }) => (
+                  <span key={text} className="inline-flex items-center gap-1"><Icon size={14} /> {text}</span>
+                ))}
+              </p>
+            )}
+          </div>
+          {place && <span className="sr-only">{place}</span>}
+        </div>
+      </div>
+    </div>
   );
 }
 
 export default function Spotlight({ properties }) {
-  const stories = useMemo(
+  const items = useMemo(
     () =>
       properties
         .filter((p) => p.cover_url && (p.status || "disponible") === "disponible")
         .sort((a, b) => (b.gallery?.length || 0) - (a.gallery?.length || 0) || (b.price || 0) - (a.price || 0))
-        .slice(0, MAX_STORIES)
+        .slice(0, MAX_ITEMS)
         .map((p) => ({ p, photos: photosOf(p) })),
     [properties],
   );
 
   const ref = useRef(null);
-  const inView = useInView(ref, { amount: 0.45 });
+  const inView = useInView(ref, { amount: 0.4 });
   const reduce = useReducedMotion();
-  const [pos, setPos] = useState({ s: 0, f: 0, dir: 1 });
+  const [active, setActive] = useState(0);
+  const [photo, setPhoto] = useState(0);
+  const [hover, setHover] = useState(false);
   const [held, setHeld] = useState(false);
-  const [stopped, setStopped] = useState(false);
-  const [seen, setSeen] = useState(() => new Set([0]));
-  const [toast, setToast] = useState("");
   const press = useRef(null);
+  const swiped = useRef(false);
 
-  const count = stories.length;
-  const s = Math.min(pos.s, Math.max(0, count - 1));
-  const story = stories[s];
-  const frames = story?.photos.length || 1;
-  const f = Math.min(pos.f, frames - 1);
-  const running = inView && !held && !stopped && !reduce;
+  const n = items.length;
+  const a = Math.min(active, Math.max(0, n - 1));
+  const current = items[a];
+  const running = inView && !hover && !held && !reduce && n > 1;
 
-  const goStory = useCallback((next, dir) => {
-    if (!count) return;
-    const n = (next + count) % count;
-    setPos({ s: n, f: 0, dir });
-    setSeen((prev) => new Set(prev).add(n));
-  }, [count]);
+  const go = useCallback((i) => {
+    if (!n) return;
+    setActive(((i % n) + n) % n);
+    setPhoto(0);
+  }, [n]);
 
-  const forward = useCallback(() => {
-    if (f < frames - 1) setPos((q) => ({ ...q, f: f + 1 }));
-    else goStory(s + 1, 1);
-  }, [f, frames, s, goStory]);
-
-  const back = useCallback(() => {
-    if (f > 0) setPos((q) => ({ ...q, f: f - 1 }));
-    else goStory(s - 1, -1);
-  }, [f, s, goStory]);
-
-  // Precarga la siguiente foto para que el cambio sea instantáneo.
+  // Fotos de la ficha del frente: reparten el tiempo de la diapositiva.
+  const photoCount = current?.photos.length || 1;
   useEffect(() => {
-    if (!story) return;
-    const nextSrc = f < frames - 1 ? story.photos[f + 1] : stories[(s + 1) % count]?.photos[0];
-    if (nextSrc) { const img = new Image(); img.src = nextSrc; }
-  }, [story, f, frames, s, stories, count]);
-
-  useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => setToast(""), 2200);
+    if (!running || photoCount < 2) return;
+    const t = setTimeout(() => setPhoto((f) => Math.min(f + 1, photoCount - 1)), SLIDE_MS / photoCount);
     return () => clearTimeout(t);
-  }, [toast]);
+  }, [running, photo, photoCount, a]);
 
-  if (!story) return null;
-  const p = story.p;
-  const isRent = p.contract_type === "arriendo";
-  const place = [nice(p.subsector), nice(p.sector)].filter(Boolean).join(", ");
-  const facts = [
-    p.bedrooms && { Icon: Bed, text: `${p.bedrooms} hab.` },
-    p.bathrooms && { Icon: Bath, text: `${p.bathrooms} baño${Number(p.bathrooms) === 1 ? "" : "s"}` },
-    p.area && { Icon: Area, text: `${p.area} m²` },
-  ].filter(Boolean);
-  const prevStory = count > 2 ? stories[(s - 1 + count) % count].p : null;
-  const nextStory = count > 1 ? stories[(s + 1) % count].p : null;
+  // Precarga de la siguiente ficha.
+  useEffect(() => {
+    const next = items[(a + 1) % (n || 1)];
+    next?.photos.forEach((src) => { const img = new Image(); img.src = src; });
+  }, [a, items, n]);
 
-  // Toque: izquierda retrocede, derecha avanza; mantener pausa; deslizar cambia de inmueble.
+  if (!current) return null;
+  const p = current.p;
+
   const onPointerDown = (e) => {
-    press.current = { x: e.clientX, y: e.clientY, t: Date.now(), timer: setTimeout(() => setHeld(true), HOLD_MS) };
+    swiped.current = false;
+    press.current = { x: e.clientX, y: e.clientY, timer: setTimeout(() => setHeld(true), 250) };
   };
   const onPointerUp = (e) => {
     const st = press.current;
     press.current = null;
+    setHeld(false);
     if (!st) return;
     clearTimeout(st.timer);
-    setHeld(false);
     const dx = e.clientX - st.x;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - st.y)) {
-      goStory(s + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
-      return;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(e.clientY - st.y)) {
+      swiped.current = true;
+      go(a + (dx < 0 ? 1 : -1));
     }
-    if (Date.now() - st.t >= HOLD_MS) return;
-    const box = e.currentTarget.getBoundingClientRect();
-    if (e.clientX - box.left < box.width * 0.3) back(); else forward();
   };
   const onPointerCancel = () => {
     if (press.current) clearTimeout(press.current.timer);
     press.current = null;
     setHeld(false);
   };
-
   const onKeyDown = (e) => {
-    if (e.key === "ArrowRight") { e.preventDefault(); forward(); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); back(); }
-    else if (e.key === " ") { e.preventDefault(); setStopped((v) => !v); }
+    if (e.key === "ArrowRight") { e.preventDefault(); go(a + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); go(a - 1); }
   };
 
-  const share = async () => {
-    const url = `${window.location.origin}/propiedades/${p.code}`;
-    try {
-      if (navigator.share) { await navigator.share({ title: p.title, text: `${p.title} · InterRenta`, url }); return; }
-      await navigator.clipboard.writeText(url);
-      setToast("Enlace copiado");
-    } catch { /* el usuario canceló */ }
-  };
-
-  const paused = stopped || held;
+  const arrow = (dir) => (
+    <button
+      type="button"
+      onClick={() => go(a + (dir === "left" ? -1 : 1))}
+      aria-label={dir === "left" ? "Ficha anterior" : "Ficha siguiente"}
+      data-cursor="hover"
+      className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 text-white transition-colors duration-300 hover:border-[var(--brass)] hover:bg-[var(--brass)] hover:text-[var(--ink)]"
+    >
+      <ArrowLong dir={dir} size={19} />
+    </button>
+  );
 
   return (
     <section
       ref={ref}
-      aria-label="Inmuebles destacados en historias"
-      className="relative overflow-hidden py-20 sm:px-8 sm:py-28"
+      aria-label="Inmuebles destacados en vitrina"
+      aria-roledescription="carrusel"
+      className="relative overflow-hidden py-20 sm:py-28"
       style={{ background: "var(--ink)" }}
     >
-      {/* Ambiente: la foto actual, muy desenfocada, tiñe el fondo */}
+      {/* Ambiente: la foto del frente, desenfocada, tiñe la vitrina */}
       <AnimatePresence initial={false}>
         <motion.div
           key={`bg-${p.id}`}
           aria-hidden="true"
           className="absolute inset-0"
           initial={{ opacity: 0 }}
-          animate={{ opacity: 0.45 }}
+          animate={{ opacity: 0.35 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 1.2 }}
-          style={{ backgroundImage: `url(${p.cover_url})`, backgroundSize: "cover", backgroundPosition: "center", filter: "blur(70px) saturate(1.25)", scale: 1.3 }}
+          transition={{ duration: 1.4 }}
+          style={{ backgroundImage: `url(${p.cover_url})`, backgroundSize: "cover", backgroundPosition: "center", filter: "blur(80px) saturate(1.15)", scale: 1.3 }}
         />
       </AnimatePresence>
-      <div aria-hidden="true" className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 60%, rgba(14,13,11,0.3), rgba(14,13,11,0.94) 78%)" }} />
+      <div aria-hidden="true" className="absolute inset-0" style={{ background: "radial-gradient(ellipse at 50% 55%, rgba(14,13,11,0.25), rgba(14,13,11,0.95) 75%)" }} />
 
-      <div className="relative mx-auto max-w-7xl">
-        {/* Encabezado */}
-        <div className="flex flex-col gap-5 px-5 sm:px-0 lg:flex-row lg:items-end lg:justify-between">
+      <div className="relative mx-auto max-w-7xl px-5 sm:px-8">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <Reveal><span className="ir-eyebrow" style={{ color: "var(--brass-light)" }}>En vitrina</span></Reveal>
             <Reveal delay={0.05}>
               <h2 className="ir-display mt-6 text-[2.5rem] text-white sm:text-6xl">
-                Mira los <em>destacados</em>
+                Las fichas <em>destacadas</em>
               </h2>
             </Reveal>
           </div>
           <Reveal delay={0.1}>
-            <p className="max-w-sm text-[0.95rem] leading-relaxed text-white/65">
-              <span className="lg:hidden">Toca a los lados para avanzar, mantén presionado para pausar y desliza para cambiar de inmueble.</span>
-              <span className="hidden lg:inline">Haz clic a los lados de la historia o usa las flechas del teclado. La barra espaciadora pausa.</span>
+            <p className="max-w-sm text-[0.98rem] leading-relaxed text-white/65">
+              Como en el escaparate: pasa las fichas, mira las fotos y agenda la visita del que te guste.
             </p>
           </Reveal>
         </div>
+      </div>
 
-        {/* Burbujas */}
-        {count > 1 && (
-          <div className="mt-10 flex gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:gap-5 sm:px-0 lg:justify-center [&::-webkit-scrollbar]:hidden">
-            {stories.map(({ p: q }, i) => (
-              <Bubble key={q.id} p={q} i={i} active={i === s} seen={seen.has(i)} onClick={() => goStory(i, i >= s ? 1 : -1)} />
-            ))}
-          </div>
-        )}
+      {/* Escaparate */}
+      <div
+        className="relative mt-14 touch-pan-y select-none outline-none sm:mt-16"
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => setHover(false)}
+        onPointerDown={onPointerDown}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerCancel}
+        onClickCapture={(e) => { if (swiped.current) { e.preventDefault(); e.stopPropagation(); swiped.current = false; } }}
+        aria-label={`Ficha ${a + 1} de ${n}: ${p.title}`}
+      >
+        {/* Barra del escaparate */}
+        <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px" style={{ background: "linear-gradient(90deg, transparent, rgba(201,164,92,0.5), transparent)" }} />
 
-        {/* Visor */}
-        <div className="mt-8 flex items-center justify-center gap-6 px-3 sm:mt-10 sm:px-0 xl:gap-10">
-          <SideStory p={prevStory} side="prev" onClick={() => goStory(s - 1, -1)} />
-
-          <button
-            type="button"
-            onClick={back}
-            aria-label="Anterior"
-            data-cursor="hover"
-            className="hidden h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-white/90 text-[var(--ink)] transition-transform hover:scale-105 lg:flex"
-          >
-            <ArrowLong dir="left" size={18} />
-          </button>
-
-          <div className="relative w-full max-w-[26rem]" style={{ perspective: "1400px" }}>
-            <AnimatePresence initial={false} mode="popLayout" custom={pos.dir}>
-              <motion.article
-                key={p.id}
-                custom={pos.dir}
-                variants={{
-                  enter: (d) => (reduce ? { opacity: 0 } : { opacity: 0, rotateY: d > 0 ? 50 : -50, x: d > 0 ? "30%" : "-30%", scale: 0.92 }),
-                  center: { opacity: 1, rotateY: 0, x: 0, scale: 1 },
-                  exit: (d) => (reduce ? { opacity: 0 } : { opacity: 0, rotateY: d > 0 ? -50 : 50, x: d > 0 ? "-30%" : "30%", scale: 0.92 }),
-                }}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                tabIndex={0}
-                onKeyDown={onKeyDown}
-                aria-roledescription="historia"
-                aria-label={`${p.title}, foto ${f + 1} de ${frames}`}
-                className="relative mx-auto w-full overflow-hidden rounded-[1.4rem] bg-black shadow-[0_50px_120px_-30px_rgba(0,0,0,0.9)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--brass)]"
-                style={{ height: "min(84svh, 46rem, calc((100vw - 1.5rem) * 16 / 9))" }}
-              >
-                {/* Foto del cuadro */}
-                <AnimatePresence initial={false}>
-                  <motion.img
-                    key={story.photos[f]}
-                    src={story.photos[f]}
-                    alt={`${p.title} – foto ${f + 1}`}
-                    draggable={false}
-                    className="absolute inset-0 h-full w-full select-none object-cover"
-                    initial={{ opacity: 0, scale: reduce ? 1 : 1.04 }}
-                    animate={{ opacity: 1, scale: reduce ? 1 : 1.13 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ opacity: { duration: 0.5 }, scale: { duration: FRAME_MS / 1000 + 1, ease: "linear" } }}
-                  />
-                </AnimatePresence>
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, transparent 20%, transparent 40%, rgba(0,0,0,0.93) 100%)" }} />
-
-                {/* Zona táctil (debajo de los botones) */}
-                <div
-                  className="absolute inset-0 cursor-pointer touch-pan-y select-none"
-                  onPointerDown={onPointerDown}
-                  onPointerUp={onPointerUp}
-                  onPointerCancel={onPointerCancel}
-                  onPointerLeave={onPointerCancel}
-                  onContextMenu={(e) => e.preventDefault()}
-                  aria-hidden="true"
-                />
-
-                {/* Barras de progreso */}
-                <div className="pointer-events-none absolute inset-x-3 top-3 flex gap-1">
-                  {story.photos.map((src, i) => (
-                    <span key={src} className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-white/30">
-                      <span
-                        key={i === f ? `on-${s}-${f}` : "x"}
-                        className="absolute inset-y-0 left-0 block rounded-full bg-white"
-                        onAnimationEnd={i === f ? forward : undefined}
-                        style={{
-                          width: i < f || (i === f && reduce) ? "100%" : "0%",
-                          animation: i === f && !reduce ? `irGrow ${FRAME_MS}ms linear forwards` : "none",
-                          animationPlayState: running ? "running" : "paused",
-                        }}
-                      />
-                    </span>
-                  ))}
-                </div>
-
-                {/* Cabecera de la historia */}
-                <div className="pointer-events-none absolute inset-x-3 top-7 flex items-center gap-2.5">
-                  <img src="/icons/icon-192.png" alt="" className="h-9 w-9 rounded-full border border-white/40 bg-white object-contain p-0.5" />
-                  <p className="min-w-0 flex-1 truncate text-[0.88rem] leading-tight text-white">
-                    <span className="font-semibold">interrenta</span>
-                    <span className="text-white/70"> · {nice(p.sector) || "Antioquia"}</span>
-                    <span className="block text-[0.72rem] text-white/60">Destacado · {s + 1} de {count}</span>
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setStopped((v) => !v)}
-                    aria-label={paused ? "Reanudar" : "Pausar"}
-                    className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full text-white transition-colors hover:bg-white/15"
-                  >
-                    {paused ? <Play size={17} /> : <Pause size={17} />}
-                  </button>
-                </div>
-
-                {/* Información + acciones */}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-4 sm:px-5 sm:pb-5">
-                  <span
-                    className="inline-block rounded-full px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.16em]"
-                    style={{ background: "var(--brass)", color: "var(--ink)" }}
-                  >
-                    {isRent ? "En arriendo" : "En venta"} · {nice(p.property_type) || "Inmueble"}
-                  </span>
-                  <h3 className="ir-display mt-3 line-clamp-2 text-[1.7rem] leading-[1.05] text-white sm:text-[1.95rem]">{p.title}</h3>
-                  {place && (
-                    <p className="mt-2 flex items-center gap-1.5 text-[0.9rem] text-white/85"><Pin size={16} /> <span className="truncate">{place}</span></p>
-                  )}
-                  <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1.5">
-                    <p className="leading-none">
-                      <span className="ir-num text-[1.65rem]" style={{ color: "var(--brass-light)" }}>{money(p.price)}</span>
-                      {isRent && p.price ? <span className="ml-1 text-[0.85rem] text-white/60">/ mes</span> : null}
-                    </p>
-                    {facts.length > 0 && (
-                      <p className="flex flex-wrap gap-x-3.5 text-[0.82rem] text-white/80">
-                        {facts.map(({ Icon, text }) => (
-                          <span key={text} className="inline-flex items-center gap-1.5"><Icon size={15} /> {text}</span>
-                        ))}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* "Sticker" de enlace */}
-                  <Link
-                    to={`/propiedades/${p.code}`}
-                    data-cursor="hover"
-                    className="pointer-events-auto mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-[0.9rem] font-semibold shadow-lg transition-transform duration-300 hover:-translate-y-0.5"
-                    style={{ color: "var(--ink)" }}
-                  >
-                    <ArrowOut size={16} /> Ver el inmueble
-                  </Link>
-
-                  {/* Respuesta a la historia */}
-                  <div className="pointer-events-auto mt-4 flex items-center gap-2">
-                    <a
-                      href={whatsappUrl(`Hola Iván, vi en la web la propiedad ${p.code}: ${p.title}. ¿Podemos agendar una visita?`)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-cursor="hover"
-                      className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full border border-white/45 px-4 text-[0.88rem] text-white/85 transition-colors duration-300 hover:border-white hover:bg-white/10"
-                    >
-                      <WhatsAppIcon className="h-4 w-4 flex-shrink-0" />
-                      <span className="truncate">Enviar mensaje a Iván…</span>
-                    </a>
-                    <button
-                      type="button"
-                      onClick={share}
-                      aria-label="Compartir"
-                      data-cursor="hover"
-                      className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-white transition-colors hover:bg-white/15"
-                    >
-                      <Send size={21} />
-                    </button>
-                  </div>
-                </div>
-
-                <AnimatePresence>
-                  {toast && (
-                    <motion.span
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
-                      className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto w-max rounded-full bg-black/75 px-4 py-2 text-sm text-white"
-                    >
-                      {toast}
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </motion.article>
-            </AnimatePresence>
-          </div>
-
-          <button
-            type="button"
-            onClick={forward}
-            aria-label="Siguiente"
-            data-cursor="hover"
-            className="hidden h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-white/90 text-[var(--ink)] transition-transform hover:scale-105 lg:flex"
-          >
-            <ArrowLong size={18} />
-          </button>
-
-          <SideStory p={nextStory} side="next" onClick={() => goStory(s + 1, 1)} />
+        {/* Ficha fantasma: da la altura al escaparate */}
+        <div aria-hidden="true" className="invisible mx-auto w-[min(76vw,20rem)] pt-6 sm:w-[21rem] lg:w-[23rem]">
+          <div className="aspect-[4/5]" />
+          <div className="h-[9.6rem] sm:h-[10.2rem]" />
         </div>
+
+        {items.map(({ p: q, photos }, i) => {
+          const off = ringOffset(i, a, n);
+          const front = off === 0;
+          const far = Math.abs(off) > 2;
+          return (
+            <motion.div
+              key={q.id}
+              className="absolute left-1/2 top-6 w-[min(76vw,20rem)] -translate-x-1/2 sm:w-[21rem] lg:w-[23rem]"
+              initial={false}
+              animate={{
+                x: `${off * 96}%`,
+                scale: front ? 1 : Math.abs(off) === 1 ? 0.86 : 0.74,
+                rotate: reduce ? 0 : front ? 0 : off * 1.6,
+                opacity: far ? 0 : front ? 1 : Math.abs(off) === 1 ? 0.55 : 0.25,
+                y: front ? 0 : 18,
+              }}
+              transition={{ duration: reduce ? 0 : 0.8, ease: EASE }}
+              style={{ zIndex: 10 - Math.abs(off), pointerEvents: far ? "none" : "auto" }}
+            >
+              {front ? (
+                <Link to={`/propiedades/${q.code}`} data-cursor="hover" aria-label={`Ver ${q.title}`} draggable={false} className="block">
+                  <Ficha p={q} photo={photos[Math.min(photo, photos.length - 1)]} front photoIndex={Math.min(photo, photos.length - 1)} photoCount={photos.length} />
+                </Link>
+              ) : (
+                <button type="button" onClick={() => go(i)} tabIndex={-1} aria-label={`Traer al frente: ${q.title}`} data-cursor="hover" className="block w-full text-left">
+                  <Ficha p={q} photo={photos[0]} />
+                </button>
+              )}
+            </motion.div>
+          );
+        })}
+      </div>
+
+      {/* Mando: flechas, contador, tiempo y acciones */}
+      <div className="relative mx-auto mt-12 max-w-3xl px-5 sm:px-8">
+        <div className="flex items-center justify-between gap-6">
+          {n > 1 ? arrow("left") : <span />}
+          <div className="flex-1">
+            <p className="ir-num text-center text-[1.05rem] text-white">
+              {two(a + 1)} <span className="text-white/40">/ {two(n)}</span>
+            </p>
+            <span className="relative mt-3 block h-px w-full overflow-hidden bg-white/20">
+              <span
+                key={`t-${a}`}
+                className="absolute inset-y-0 left-0 block"
+                onAnimationEnd={() => go(a + 1)}
+                style={{
+                  background: "var(--brass)",
+                  width: reduce || n < 2 ? "100%" : "0%",
+                  animation: reduce || n < 2 ? "none" : `irGrow ${SLIDE_MS}ms linear forwards`,
+                  animationPlayState: running ? "running" : "paused",
+                }}
+              />
+            </span>
+          </div>
+          {n > 1 ? arrow("right") : <span />}
+        </div>
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={p.id}
+            initial={{ opacity: 0, y: reduce ? 0 : 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45, ease: EASE }}
+            className="mt-8 flex flex-col items-center gap-5 text-center"
+          >
+            {(p.subsector || p.sector) && (
+              <p className="flex items-center gap-2 text-[0.95rem] text-white/75">
+                <Pin size={17} /> {[nice(p.subsector), nice(p.sector)].filter(Boolean).join(", ")}
+              </p>
+            )}
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+              <Link
+                to={`/propiedades/${p.code}`}
+                data-cursor="hover"
+                className="group inline-flex h-13 items-center justify-center gap-3 rounded-full px-7 py-3.5 font-semibold transition-colors duration-300 hover:bg-[var(--brass-light)]"
+                style={{ background: "var(--brass)", color: "var(--ink)" }}
+              >
+                Ver el inmueble
+                <ArrowLong size={19} className="transition-transform duration-300 group-hover:translate-x-1" />
+              </Link>
+              <a
+                href={whatsappUrl(`Hola Iván, me interesa la propiedad ${p.code}: ${p.title}. ¿Podemos agendar una visita?`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor="hover"
+                className="inline-flex items-center justify-center gap-2.5 rounded-full border border-white/30 px-6 py-3.5 font-medium text-white transition-colors duration-300 hover:border-[var(--brass)] hover:text-[var(--brass-light)]"
+              >
+                <WhatsAppIcon className="h-[18px] w-[18px]" />
+                Agendar visita
+              </a>
+            </div>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </section>
   );

@@ -130,7 +130,7 @@ export default function SiteFooter({ compact = false }) {
             <p className="sm:pl-16">© {year} InterRenta · Medellín y Oriente Antioqueño, Colombia</p>
             <p className="flex items-center gap-2 sm:pr-20">
               <span style={{ color: "var(--brass)" }}><Star size={10} /></span>
-              Rionegro · Llanogrande · El Retiro · Envigado
+              Medellín · Rionegro · Llanogrande · El Retiro
             </p>
           </div>
         </div>

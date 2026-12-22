@@ -10,7 +10,7 @@ import { EMAIL, FACEBOOK_URL, INSTAGRAM_URL, whatsappUrl } from '../../lib/conta
 const NAV_ITEMS = [
   { section: 'propiedades', label: 'Propiedades', hint: 'Arriendo y venta', icon: House },
   { section: 'servicios', label: 'Servicios', hint: 'Qué hacemos por ti', icon: Key },
-  { to: '/nosotros', label: 'Nosotros', hint: 'Redes y aliados', icon: People },
+  { to: '/nosotros', label: 'Nosotros', hint: 'Tu asesor y sus redes', icon: People },
   { section: 'contacto', label: 'Contacto', hint: 'Hablemos', icon: Chat },
 ]
 
@@ -72,8 +72,12 @@ export default function Navbar() {
 
   useEffect(() => {
     if (!menuOpen) return
+    // Si el toque cayó en un nodo que ya no está (p. ej. el ícono ☰ que se
+    // cambió por la ✕ al abrir), no es un toque "afuera": se ignora.
     const handleClickOutside = (e) => {
-      if (!e.target.closest('.nav-menu') && !e.target.closest('.nav-toggle')) setMenuOpen(false)
+      const t = e.target
+      if (!t?.isConnected) return
+      if (!t.closest('.nav-menu') && !t.closest('.nav-toggle')) setMenuOpen(false)
     }
     const handleKey = (e) => { if (e.key === 'Escape') setMenuOpen(false) }
     document.addEventListener('click', handleClickOutside)
@@ -86,7 +90,9 @@ export default function Navbar() {
 
   const isActive = (item) => item.to === pathname
 
-  const toggleIcon = menuOpen ? <Close size={22} /> : <Menu size={22} />
+  const toggleIcon = menuOpen
+    ? <Close size={22} className="pointer-events-none" />
+    : <Menu size={22} className="pointer-events-none" />
 
   return (
     <>

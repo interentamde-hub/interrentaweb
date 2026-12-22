@@ -35,7 +35,7 @@ export const getLatestAvailable = (limit = 3) =>
   supabase
     .from("properties")
     .select(
-      "code,title,price,contract_type,property_type,sector,subsector,cover_url,bedrooms,area",
+      "id,code,title,price,status,contract_type,property_type,sector,subsector,cover_url,bedrooms,bathrooms,area",
       { count: "exact" },
     )
     .eq("status", "disponible")
