@@ -30,6 +30,8 @@ import { scrollToEl } from "../lib/lenis";
 import logoImage from "../assets/LogointerrentaTransparente.png";
 import Seo from "../components/common/Seo";
 import { HOME_SEO } from "../lib/seoContent";
+import { SEASON } from "../lib/season";
+import GoldSparkles from "../components/seasonal/GoldSparkles";
 
 
 // ── Fuentes premium (inyectadas una sola vez) ─────────────────────────────────
@@ -981,6 +983,37 @@ export default function Home() {
         style={{ backgroundColor: "#0d0d0d" }}
       >
         <div className="max-w-7xl mx-auto">
+          {/* Tarjeta de felicitación de temporada (lib/season.js) */}
+          {SEASON && (
+            <div
+              className="relative overflow-hidden rounded-3xl mb-10 sm:mb-14 px-6 py-9 sm:px-12 sm:py-12 text-center"
+              style={{
+                background: "radial-gradient(ellipse 80% 120% at 50% 0%, #2a210f 0%, #141210 55%, #0d0d0d 100%)",
+                border: "1px solid rgba(236,179,55,0.28)",
+              }}
+            >
+              <GoldSparkles zIndex={0} density={0.5} />
+              <div className="relative">
+                <p className="text-[11px] sm:text-xs uppercase tracking-[0.35em]" style={{ color: "rgba(236,179,55,0.8)", fontFamily: "'Inter', sans-serif" }}>
+                  ✦ InterRenta · {SEASON.phase === "navidad" ? "Navidad" : "Año nuevo"} ✦
+                </p>
+                <h3
+                  className="mt-3 text-4xl sm:text-5xl"
+                  style={{ color: "#f5d170", fontFamily: "'Cormorant Garamond', Georgia, serif", fontWeight: 300, fontStyle: "italic" }}
+                >
+                  {SEASON.footerTitle}
+                </h3>
+                <div className="mx-auto my-4 h-px w-40" style={{ background: "linear-gradient(90deg, transparent, #ecb337, transparent)" }} />
+                <p className="mx-auto max-w-xl text-sm sm:text-base leading-relaxed" style={{ color: "#c9c3b5" }}>
+                  {SEASON.footerText}
+                </p>
+                <p className="mt-4 text-sm" style={{ color: "#ecb337", fontFamily: "'Cormorant Garamond', Georgia, serif", fontSize: "1.15rem", fontStyle: "italic" }}>
+                  Iván Darío Toro y el equipo InterRenta
+                </p>
+              </div>
+            </div>
+          )}
+
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 sm:gap-12 mb-8 sm:mb-12">
             <div className="col-span-2 md:col-span-1">
               <h3
@@ -1083,7 +1116,7 @@ export default function Home() {
             style={{ borderTop: "1px solid #262525" }}
           >
             <p className="text-xs sm:text-sm" style={{ color: "#6b7280" }}>
-              © 2025 InterRenta. Todos los derechos reservados.
+              © {new Date().getFullYear()} InterRenta. Todos los derechos reservados.
             </p>
           </div>
         </div>

@@ -12,6 +12,7 @@
  */
 
 import { useState, useEffect } from "react";
+import { SEASON } from "../../lib/season";
 import { motion, AnimatePresence } from "framer-motion";
 
 const HOLD_MS = 2100;
@@ -125,7 +126,7 @@ export default function BrandPreloader({ logoSrc }) {
               zIndex: 1,
             }}
           >
-            Bienes Raíces
+            {SEASON ? `✦ ${SEASON.preloader} ✦` : "Bienes Raíces"}
           </motion.span>
         </motion.div>
       )}

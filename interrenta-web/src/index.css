@@ -30,6 +30,11 @@ html {
   background-clip: text;
 }
 
+/* ── Temporada de fin de año: bombillos de la guirnalda ───────────────────── */
+@keyframes ir-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.ir-twinkle { animation: ir-twinkle 2.6s ease-in-out infinite; }
+.ir-twinkle-alt { animation-delay: -1.3s; }
+
 /* ── Reducir movimiento (accesibilidad) ──────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *,

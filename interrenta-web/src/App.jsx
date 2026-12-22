@@ -13,6 +13,8 @@ import RouteTransition from './components/ui/RouteTransition'
 import ErrorBoundary from './components/common/ErrorBoundary'
 import { lazyWithRetry } from './lib/lazyWithRetry'
 import logo from './assets/LogointerrentaTransparente.png'
+import SeasonalChrome from './components/seasonal/SeasonalChrome'
+import { SEASON } from './lib/season'
 
 // ── Code-splitting: estas rutas salen del bundle inicial y se cargan bajo
 //    demanda (Home queda eager por ser la landing) ────────────────────────────
@@ -78,6 +80,8 @@ export default function App() {
     <>
     {/* En /perfil tampoco: redirige a /nosotros y montar el preloader dejaría el scroll bloqueado. */}
     {!isProfile && <BrandPreloader logoSrc={logo} />}
+    {/* Temporada de fin de año (diciembre y hasta Reyes): no en el admin ni en la tarjeta /nosotros */}
+    {SEASON && showContactWidgets && <SeasonalChrome season={SEASON} />}
     <RouteTransition logoSrc={logo} />
     <CustomCursor />
     {showContactWidgets && <WhatsAppFloat />}

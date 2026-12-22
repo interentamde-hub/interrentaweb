@@ -7,9 +7,14 @@
  * ──────────────────────────────────────────────────────────────────────────────
  */
 
+import { seasonForDate } from "./season.js";
+
 export const SITE_URL = "https://www.interrenta.com";
 export const SITE_NAME = "InterRenta";
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.jpg`;
+// En temporada de fin de año (lib/season.js) se comparte la versión de fiestas.
+export const DEFAULT_OG_IMAGE = seasonForDate()
+  ? `${SITE_URL}/og-image-fiestas.jpg`
+  : `${SITE_URL}/og-image.jpg`;
 
 /** Recorta un texto a `max` caracteres sin partir palabras (para descriptions). */
 export function truncate(text, max = 155) {

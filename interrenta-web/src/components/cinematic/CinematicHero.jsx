@@ -21,6 +21,8 @@
  */
 
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react";
+import GoldSparkles from "../seasonal/GoldSparkles";
+import { SEASON } from "../../lib/season";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown } from "lucide-react";
@@ -60,8 +62,9 @@ const OVERLAYS = [
   {
     id: "o1",
     start: 0.0, end: 0.2,
-    title: "El espacio\nque mereces",
-    sub: "Diseño · Confort · Vida",
+    // En temporada de fin de año abre con el saludo (lib/season.js)
+    title: SEASON ? SEASON.heroTitle : "El espacio\nque mereces",
+    sub: SEASON ? SEASON.heroSub : "Diseño · Confort · Vida",
     align: "center",
   },
   {
@@ -89,7 +92,7 @@ const OVERLAYS = [
     id: "o5",
     start: 0.78, end: 1.08, // termina más allá de 1 para quedarse visible al final
     title: "InterRenta",
-    sub: "Bienes Raíces · Oriente Antioqueño",
+    sub: SEASON ? SEASON.closingSub : "Bienes Raíces · Oriente Antioqueño",
     align: "center",
   },
 ];
@@ -274,6 +277,7 @@ function StaticHero({ logoSrc }) {
           background: "linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 100%)",
         }}
       />
+      {SEASON && <GoldSparkles zIndex={3} />}
 
       {/* Logo */}
       {logoSrc && (
@@ -293,7 +297,9 @@ function StaticHero({ logoSrc }) {
           bottom: "13%",
           left: "50%",
           transform: "translateX(-50%)",
-          maxWidth: "min(90%,720px)",
+          // width (no maxWidth): con left 50% el bloque se encogía a media
+          // pantalla y frases largas se partían en 4 líneas
+          width: "min(90%,720px)",
           textAlign: "center",
           zIndex: 10,
           pointerEvents: "none",
@@ -309,14 +315,14 @@ function StaticHero({ logoSrc }) {
             opacity: 0,
           }}
         >
-          {"El espacio\nque mereces"}
+          {SEASON ? SEASON.heroTitle : "El espacio\nque mereces"}
         </h2>
         <div
           ref={ruleRef}
           style={{ height: 1, background: RULE_BG, margin: "0.8rem 0", opacity: 0, transform: "scaleX(0)" }}
         />
         <p ref={subRef} style={{ ...SUB_STYLE, fontSize: "0.6rem", opacity: 0 }}>
-          Diseño · Confort · Vida
+          {SEASON ? SEASON.heroSub : "Diseño · Confort · Vida"}
         </p>
         {/* Dentro del bloque de texto y no en el borde inferior: las esquinas
             de abajo son de las burbujas de WhatsApp y del asistente. */}
@@ -563,12 +569,16 @@ function ScrollyHero({ logoSrc }) {
           }}
         />
 
+        {/* Luces doradas de temporada (encima de la imagen, debajo del texto) */}
+        {SEASON && <GoldSparkles zIndex={3} />}
+
         {/* Logo */}
         {logoSrc && (
           <div style={{
             position: "absolute",
-            top: "1.5rem",
+            top: "calc(var(--ir-top, 0px) + 1.5rem)",
             left: "1.5rem",
+            transition: "top 0.35s ease",
             zIndex: 20, pointerEvents: "none",
           }}>
             <img
@@ -715,7 +725,7 @@ function ScrollyHero({ logoSrc }) {
           label="Saltar a propiedades"
           immediate
           buttonRef={skipRef}
-          className="absolute left-1/2 -translate-x-1/2 top-20 lg:top-[30px]"
+          className="absolute left-1/2 -translate-x-1/2 top-[calc(var(--ir-top,0px)+5rem)] lg:top-[calc(var(--ir-top,0px)+30px)]"
           style={{
             opacity: 0,
             visibility: "hidden",

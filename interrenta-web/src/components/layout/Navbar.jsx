@@ -5,6 +5,7 @@ import { ArrowUpRight, Building2, ChevronRight, KeyRound, MessageCircle, Users }
 import logo from '../../assets/LogointerrentaTransparente.png'
 import { FacebookIcon, InstagramIcon, WhatsAppIcon } from '../ui/BrandIcons'
 import { EMAIL, FACEBOOK_URL, INSTAGRAM_URL, whatsappUrl } from '../../lib/contact'
+import { SEASON } from '../../lib/season'
 
 // `section` = ancla dentro de la home; `to` = página propia.
 const NAV_ITEMS = [
@@ -105,7 +106,10 @@ export default function Navbar() {
         transition={{ duration: 0.6 }}
         className="fixed top-0 w-full z-50 lg:hidden transition-all duration-500"
         style={{
-          padding: '0.75rem 0',
+          // --ir-top: alto de la franja de temporada (0 si no hay)
+          top: 'var(--ir-top, 0px)',
+          // En temporada, espacio extra arriba para la guirnalda de luces
+          padding: SEASON ? '1.35rem 0 0.75rem' : '0.75rem 0',
           backgroundColor: scrolled || menuOpen ? 'rgba(22, 22, 22, 0.97)' : 'rgba(22, 22, 22, 0.8)',
           backdropFilter: 'blur(20px)',
           boxShadow: scrolled ? '0 4px 30px rgba(0, 0, 0, 0.3)' : 'none',
@@ -196,8 +200,9 @@ export default function Navbar() {
         aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
         aria-expanded={menuOpen}
         data-cursor="hover"
-        className="nav-toggle hidden lg:flex fixed top-6 right-6 z-50 w-14 h-14 rounded-2xl items-center justify-center shadow-lg transition-all duration-300 hover:scale-110"
+        className="nav-toggle hidden lg:flex fixed right-6 z-50 w-14 h-14 rounded-2xl items-center justify-center shadow-lg transition-all duration-300 hover:scale-110"
         style={{
+          top: 'calc(var(--ir-top, 0px) + 1.5rem)',
           backgroundColor: menuOpen ? '#ecb337' : 'rgba(22, 22, 22, 0.95)',
           color: menuOpen ? '#161616' : '#ecb337',
           backdropFilter: 'blur(20px)',
@@ -227,8 +232,9 @@ export default function Navbar() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 220 }}
-              className="nav-menu hidden lg:flex fixed top-0 right-0 h-full w-[400px] z-40 flex-col"
+              className="nav-menu hidden lg:flex fixed right-0 bottom-0 w-[400px] z-40 flex-col"
               style={{
+                top: 'var(--ir-top, 0px)',
                 background: 'linear-gradient(180deg, #181818 0%, #121212 100%)',
                 borderLeft: '1px solid rgba(236, 179, 55, 0.18)',
               }}
