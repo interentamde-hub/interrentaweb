@@ -145,7 +145,7 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-28 sm:pb-10">
+    <div className="ir-admin min-h-screen bg-gray-50 pb-28 sm:pb-10">
       <Helmet>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>

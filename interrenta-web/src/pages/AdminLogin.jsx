@@ -53,7 +53,7 @@ export default function AdminLogin() {
   }
 
   return (
-    <div className="min-h-[100dvh] flex items-center justify-center bg-gray-50 px-4">
+    <div className="ir-admin min-h-[100dvh] flex items-center justify-center bg-gray-50 px-4">
       <Helmet>
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>

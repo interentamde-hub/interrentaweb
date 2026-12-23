@@ -200,7 +200,7 @@ export default function PropertyModal({ isOpen, onClose, onSuccess, property = n
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose}></div>
       
       <div className="flex min-h-full items-stretch sm:items-center justify-center sm:p-4">
-        <div className="relative bg-white w-full sm:max-w-2xl sm:rounded-2xl shadow-xl h-[100dvh] sm:h-auto sm:max-h-[90vh] flex flex-col overflow-hidden">
+        <div className="ir-admin relative bg-white w-full sm:max-w-2xl sm:rounded-2xl shadow-xl h-[100dvh] sm:h-auto sm:max-h-[90vh] flex flex-col overflow-hidden">
           {/* Header */}
           <div className="shrink-0 bg-white border-b px-4 sm:px-6 py-3 sm:py-4 flex justify-between items-center sm:rounded-t-2xl z-10" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}>
             <h2 className="text-lg sm:text-xl font-semibold">
