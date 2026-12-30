@@ -129,7 +129,7 @@
             "destination": "/api/page?tipo=municipio&slug=:slug"
         },
         {
-            "source": "/(nosotros|panel-ir8x7k2m9z|admin-ir8x7k2m9z)",
+            "source": "/(nosotros|privacidad|panel-ir8x7k2m9z|admin-ir8x7k2m9z)",
             "destination": "/index.html"
         },
         {

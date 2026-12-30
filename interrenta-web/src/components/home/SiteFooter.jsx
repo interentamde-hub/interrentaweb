@@ -127,7 +127,7 @@ export default function SiteFooter({ compact = false }) {
           </div>
 
           <div className="mt-16 flex flex-col gap-3 border-t pt-8 text-[0.8rem] sm:flex-row sm:items-center sm:justify-between" style={{ borderColor: "var(--line)", color: "var(--muted)" }}>
-            <p className="sm:pl-16">© {year} InterRenta · Medellín y Oriente Antioqueño, Colombia</p>
+            <p className="sm:pl-16">© {year} InterRenta · Medellín y Oriente Antioqueño, Colombia · <Link to="/privacidad" className="ir-link-quiet">Privacidad</Link></p>
             <p className="flex items-center gap-2 sm:pr-20">
               <span style={{ color: "var(--brass)" }}><Star size={10} /></span>
               Medellín · Rionegro · Llanogrande · El Retiro

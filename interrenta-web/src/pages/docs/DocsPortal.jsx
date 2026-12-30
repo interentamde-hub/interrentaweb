@@ -262,7 +262,10 @@ export default function DocsPortal() {
               />
               <span>
                 Autorizo a InterRenta a tratar mis datos personales y los documentos que cargo, únicamente para este
-                proceso de compraventa, conforme a la Ley 1581 de 2012.
+                proceso de compraventa, conforme a la Ley 1581 de 2012 y a la{' '}
+                <a href="https://www.interrenta.com/privacidad" target="_blank" rel="noreferrer" className="font-semibold text-[var(--brass-deep)] underline underline-offset-2">
+                  política de tratamiento de datos
+                </a>.
               </span>
             </label>
 
