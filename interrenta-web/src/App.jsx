@@ -25,6 +25,7 @@ const AdminDashboard = lazyWithRetry(() => import('./pages/AdminDashboard'))
 const AdminLogin = lazyWithRetry(() => import('./pages/AdminLogin'))
 const NotFound = lazyWithRetry(() => import('./pages/NotFound'))
 const Privacidad = lazyWithRetry(() => import('./pages/Privacidad'))
+const Terminos = lazyWithRetry(() => import('./pages/Terminos'))
 const AssistantWidget = lazyWithRetry(() => import('./components/chat/AssistantWidget'))
 
 // Fallback oscuro mientras carga el chunk de una ruta (evita flash blanco)
@@ -103,6 +104,7 @@ export default function App() {
       <Route path="/nosotros" element={<Nosotros />} />
       <Route path="/perfil" element={<Navigate to="/nosotros" replace />} />
       <Route path="/privacidad" element={<Privacidad />} />
+      <Route path="/terminos" element={<Terminos />} />
       <Route path="/panel-ir8x7k2m9z" element={<AdminLogin />} />
       <Route
         path="/admin-ir8x7k2m9z"
