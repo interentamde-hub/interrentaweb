@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
-import { LogOut, Plus, Search, Pencil, Trash2, QrCode, X, ImageDown, Sparkles } from 'lucide-react'
+import { LogOut, Plus, Search, Pencil, Trash2, QrCode, X, ImageDown, Sparkles, FileUp } from 'lucide-react'
 import useAdminAppManifest from '../hooks/useAdminAppManifest'
 import { getAllProperties, deleteProperty, updateProperty } from '../services/property.service'
 import { supabase } from '../services/supabase'
 import AvailabilityDot from '../components/ui/AvailabilityDot'
 import PropertyModal from '../components/admin/PropertyModal'
 import TitlesReview from '../components/admin/TitlesReview'
+import DocsLinkSheet from '../components/admin/DocsLinkSheet'
 import { downloadPropertyQrImage } from '../lib/propertyQrImage'
 import { needsOptimizing, optimizeExistingCovers, removeStoredImages } from '../services/propertyImages'
 import { formatBytes } from '../lib/compressImage'
@@ -41,6 +42,7 @@ export default function AdminDashboard() {
   const [statusFilter, setStatusFilter] = useState('todas')
   const [optimizing, setOptimizing] = useState(null) // { done, total, saved, current }
   const [titlesOpen, setTitlesOpen] = useState(false)
+  const [docsFor, setDocsFor] = useState(null) // { property, role }: enlace de documentos
   const navigate = useNavigate()
   useAdminAppManifest()
 
@@ -314,6 +316,20 @@ export default function AdminDashboard() {
                   </select>
                 </label>
 
+                {/* Enlaces únicos del portal de documentos */}
+                <div className="flex gap-1.5 w-full sm:w-auto">
+                  {['vendedor', 'comprador'].map((role) => (
+                    <button
+                      key={role}
+                      onClick={() => setDocsFor({ property, role })}
+                      title={`Enlace de documentos para el ${role}`}
+                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl text-sm font-medium text-amber-800 bg-amber-50 hover:bg-amber-100"
+                    >
+                      <FileUp size={17} /> {role === 'vendedor' ? 'Vendedor' : 'Comprador'}
+                    </button>
+                  ))}
+                </div>
+
                 <div className="flex gap-1.5 w-full sm:w-auto sm:ml-auto">
                   <button
                     onClick={() => setQrFor(property)}
@@ -371,6 +387,10 @@ export default function AdminDashboard() {
       >
         <Plus size={22} /> Nueva
       </button>
+
+      {docsFor && (
+        <DocsLinkSheet property={docsFor.property} role={docsFor.role} onClose={() => setDocsFor(null)} />
+      )}
 
       {/* ── Selector de tarjeta QR (hoja inferior en móvil) ──────────── */}
       {qrFor && (

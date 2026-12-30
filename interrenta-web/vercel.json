@@ -75,9 +75,47 @@
                     "value": "public, max-age=31536000, immutable"
                 }
             ]
+        },
+        {
+            "source": "/(.*)",
+            "has": [
+                {
+                    "type": "host",
+                    "value": "documentacion.interrenta.com"
+                }
+            ],
+            "headers": [
+                {
+                    "key": "X-Robots-Tag",
+                    "value": "noindex, nofollow"
+                }
+            ]
+        },
+        {
+            "source": "/documentos/(.*)",
+            "headers": [
+                {
+                    "key": "X-Robots-Tag",
+                    "value": "noindex, nofollow"
+                }
+            ]
         }
     ],
     "rewrites": [
+        {
+            "source": "/((?!api/|assets/|favicon\\.ico|favicon\\.png|icons/).*)",
+            "has": [
+                {
+                    "type": "host",
+                    "value": "documentacion.interrenta.com"
+                }
+            ],
+            "destination": "/index.html"
+        },
+        {
+            "source": "/documentos/:token",
+            "destination": "/index.html"
+        },
         {
             "source": "/sitemap.xml",
             "destination": "/api/sitemap"
