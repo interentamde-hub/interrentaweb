@@ -2,6 +2,9 @@
     "functions": {
         "api/page.js": {
             "includeFiles": "dist/index.html"
+        },
+        "api/docs.js": {
+            "includeFiles": "api/_assets/**"
         }
     },
     "trailingSlash": false,

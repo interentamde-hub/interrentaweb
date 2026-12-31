@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
-import { Check, FileText, Loader2, Lock, Trash2, UploadCloud, AlertCircle, MessageCircle, ShieldCheck, MapPin, Save } from 'lucide-react'
+import { Check, FileText, Loader2, Lock, Trash2, UploadCloud, AlertCircle, MessageCircle, ShieldCheck, MapPin, Save, Download } from 'lucide-react'
 import logo from '../../assets/logo-interrenta-light.png'
 import { CHECKLISTS, CENTRALES_TEXT, isVisible, isDone, progress, missingRequired } from '../../lib/docsChecklist'
 import { fetchDocLink, saveDocAnswers, submitDocs, uploadDocFile, removeDocFile } from '../../services/docs.service'
@@ -39,7 +39,7 @@ export default function DocsPortal() {
         setAnswers(data.answers || {})
         setFiles(data.files || [])
         setState({ status: 'ready', data })
-        if (data.submittedAt) setSubmit({ status: 'done', at: data.submittedAt })
+        if (data.submittedAt) setSubmit({ status: 'done', at: data.submittedAt, pdf: data.constancia })
       })
       .catch((err) => setState({ status: 'invalid', message: err.message }))
   }, [token])
@@ -168,11 +168,20 @@ export default function DocsPortal() {
     setSubmit({ status: 'sending' })
     try {
       const r = await submitDocs(token, answers)
-      setSubmit({ status: 'done', at: r.submittedAt, fresh: true })
+      setSubmit({ status: 'done', at: r.submittedAt, fresh: true, pdf: true })
+      // La constancia se descarga sola; también queda el botón por si el navegador la bloquea.
+      const a = document.createElement('a')
+      a.href = pdfUrl
+      a.download = ''
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
     } catch (err) {
       setSubmit({ status: 'error', message: err.message })
     }
   }
+
+  const pdfUrl = `/api/docs?a=pdf&t=${token}`
 
   const saveLabel =
     saveState === 'saving' ? 'Guardando…' : saveState === 'saved' ? 'Cambios guardados' : saveState === 'error' ? 'Sin conexión' : 'Guardado automático'
@@ -399,6 +408,11 @@ export default function DocsPortal() {
                       Su asesor la revisará y se pondrá en contacto. Si le falta algo, puede completarlo con este mismo
                       enlace y enviar de nuevo.
                     </p>
+                    {submit.pdf && (
+                      <a href={pdfUrl} download className="docs-pdf">
+                        <Download size={16} /> Descargar constancia (PDF)
+                      </a>
+                    )}
                   </div>
                 </div>
               )}

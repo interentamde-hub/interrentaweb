@@ -27,7 +27,8 @@
  */
 
 import { createClient } from "@supabase/supabase-js";
-import { CHECKLISTS, CENTRALES_TEXT, findItem, isVisible, answerText } from "../src/lib/docsChecklist.js";
+import { CHECKLISTS, findItem, progress } from "../src/lib/docsChecklist.js";
+import { buildConstancia, fetchCover, radicado } from "./_lib/constancia.js";
 
 const MAX_FILE = 25 * 1024 * 1024; // 25 MB por archivo
 const MAX_FILES_PER_ITEM = 10;
@@ -105,9 +106,6 @@ function stampConsents(answers, previous, req) {
   }
   return answers;
 }
-
-const fmtFecha = (iso) =>
-  new Date(iso).toLocaleString("es-CO", { timeZone: "America/Bogota", dateStyle: "long", timeStyle: "short" });
 
 // ── Google Drive ─────────────────────────────────────────────────────────────
 let cachedToken = null;
@@ -190,58 +188,30 @@ function readRaw(req, limit) {
   });
 }
 
-const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-
-/** Resumen de lo diligenciado como documento de Google, en la carpeta de la persona. */
-function summaryHtml(link, checklist, answers, files) {
-  const p = link.properties || {};
-  const byItem = {};
-  for (const f of files) (byItem[f.item] ||= []).push(f.name);
-  const fecha = new Date().toLocaleString("es-CO", { timeZone: "America/Bogota", dateStyle: "long", timeStyle: "short" });
-  let html = `<h1>InterRenta · ${esc(checklist.label)}</h1>`;
-  html += `<p><b>Inmueble:</b> ${esc([p.code, p.title].filter(Boolean).join(" · "))}<br><b>Enviado:</b> ${esc(fecha)}</p>`;
-  checklist.sections.forEach((section, i) => {
-    html += `<h2>${i + 1}. ${esc(section.title)}</h2><ul>`;
-    for (const item of section.items) {
-      if (!isVisible(item, answers)) continue;
-      let value;
-      if (item.type === "file") {
-        value = answers[`${item.id}__na`] ? "No aplica" : byItem[item.id]?.length ? `${byItem[item.id].length} archivo(s): ${byItem[item.id].join(", ")}` : "Pendiente";
-      } else {
-        value = answerText(item, answers) || "Pendiente";
-      }
-      html += `<li><b>${esc(item.label)}:</b> ${esc(value).replace(/\n/g, "<br>")}</li>`;
-    }
-    html += `</ul>`;
-  });
-  if (checklist.consent === "centrales") {
-    html += `<h2>Autorización de consulta en centrales de riesgo y tratamiento de datos</h2>`;
-    html += CENTRALES_TEXT.map((t) => `<p>${esc(t)}</p>`).join("");
-    html += answers.__centrales
-      ? `<p><b>AUTORIZÓ</b> expresamente la consulta y el tratamiento de sus datos el ${esc(fmtFecha(answers.__centrales_at || Date.now()))}${answers.__centrales_ip ? ` (IP ${esc(answers.__centrales_ip)})` : ""}.</p>`
-      : `<p><b>NO ha autorizado</b> la consulta en centrales de riesgo.</p>`;
-  } else {
-    html += `<p><i>Autorizó el tratamiento de sus datos personales (Ley 1581 de 2012): ${answers.__autorizacion ? `Sí, el ${esc(fmtFecha(answers.__autorizacion_at || Date.now()))}` : "No"}.</i></p>`;
-  }
-  return `<html><head><meta charset="utf-8"></head><body>${html}</body></html>`;
-}
-
-async function writeSummary(sb, link, checklist, answers, files) {
+/**
+ * Constancia de recibido en PDF: se guarda en la carpeta de la persona (la
+ * anterior va a la papelera; queda solo la más reciente).
+ */
+async function writeConstancia(sb, link, checklist, answers, files, sentAt) {
   const folder = await roleFolder(sb, link);
-  const token = await googleToken();
+  const filesByItem = {};
+  for (const f of files) (filesByItem[f.item] ||= []).push(f);
+  const pdf = await buildConstancia({
+    link, checklist, answers, files, sentAt,
+    cover: await fetchCover(link.properties?.cover_url),
+    stats: progress(checklist, answers, filesByItem),
+  });
   if (link.drive_doc_id) {
-    // El resumen anterior va a la papelera; queda solo el más reciente.
     await drive(`files/${link.drive_doc_id}`, { method: "PATCH", body: { trashed: true } }).catch(() => {});
   }
+  const token = await googleToken();
   const boundary = "ir" + Math.random().toString(36).slice(2);
-  const meta = {
-    name: `Información diligenciada · ${checklist.label}`,
-    mimeType: "application/vnd.google-apps.document",
-    parents: [folder],
-  };
-  const body =
-    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n` +
-    `--${boundary}\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n${summaryHtml(link, checklist, answers, files)}\r\n--${boundary}--`;
+  const meta = { name: `Constancia ${radicado(link)} · ${checklist.label}.pdf`, mimeType: "application/pdf", parents: [folder] };
+  const body = Buffer.concat([
+    Buffer.from(`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: application/pdf\r\n\r\n`),
+    Buffer.from(pdf),
+    Buffer.from(`\r\n--${boundary}--`),
+  ]);
   const res = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id", {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "Content-Type": `multipart/related; boundary=${boundary}` },
@@ -279,7 +249,24 @@ export default async function handler(req, res) {
           type: p.property_type, contract: p.contract_type,
         },
         files,
+        constancia: !!(link.submitted_at && link.drive_doc_id),
       });
+    }
+
+    // ── Descargar la constancia (PDF guardado en Drive) ─────────────────────
+    if (action === "pdf" && req.method === "GET") {
+      const link = await getLink(sb, String(req.query.t || ""));
+      if (!link?.drive_doc_id || !link.submitted_at) return res.status(404).json({ error: "Todavía no hay constancia. Envíe la información primero." });
+      const token = await googleToken();
+      const file = await fetch(`https://www.googleapis.com/drive/v3/files/${link.drive_doc_id}?alt=media`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!file.ok) return res.status(404).json({ error: "No encontramos la constancia. Envíe la información de nuevo." });
+      const buf = Buffer.from(await file.arrayBuffer());
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename="Constancia-${radicado(link)}.pdf"`);
+      res.setHeader("Content-Length", String(buf.length));
+      return res.status(200).send(buf);
     }
 
     // ── Subir un trozo (cuerpo binario: no se toca req.body) ────────────────
@@ -373,8 +360,8 @@ export default async function handler(req, res) {
         return res.status(400).json({ error: "Falta la autorización para continuar." });
       }
       const files = await listFiles(sb, link.id);
-      const docId = await writeSummary(sb, link, checklist, answers, files);
       const now = new Date().toISOString();
+      const docId = await writeConstancia(sb, link, checklist, answers, files, now);
       await sb.from("doc_links").update({ answers, drive_doc_id: docId, submitted_at: now, updated_at: now }).eq("id", link.id);
       return res.status(200).json({ ok: true, submittedAt: now });
     }

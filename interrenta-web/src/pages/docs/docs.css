@@ -333,3 +333,19 @@
   border-radius: 0.8rem;
   background: var(--d-ok-bg);
 }
+
+.docs-pdf {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border: 1px solid var(--d-ok);
+  border-radius: 0.65rem;
+  background: #fff;
+  color: var(--d-ok);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+.docs-pdf:hover { background: var(--d-ok); color: #fff; }

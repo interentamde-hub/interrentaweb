@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { X, Copy, Check, ExternalLink, FolderOpen, RefreshCw, MessageCircle, Loader2 } from 'lucide-react'
+import { X, Copy, Check, ExternalLink, FolderOpen, RefreshCw, MessageCircle, Loader2, FileDown } from 'lucide-react'
 import { CHECKLISTS, progress } from '../../lib/docsChecklist'
-import { getDocLinks, createDocLink, regenerateDocLink, docsUrl, driveFolderUrl } from '../../services/docs.service'
+import { getDocLinks, createDocLink, regenerateDocLink, docsUrl, driveFolderUrl, DOCS_ORIGIN } from '../../services/docs.service'
 
 const fmtDate = (iso) =>
   iso ? new Date(iso).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' }) : ''
@@ -121,6 +121,14 @@ export default function DocsLinkSheet({ property, role, onClose }) {
               <p className="mt-2 text-xs text-gray-500">
                 {link.submitted_at ? `Enviado el ${fmtDate(link.submitted_at)}` : link.updated_at ? `Último movimiento: ${fmtDate(link.updated_at)}` : 'Todavía no ha entrado nadie.'}
               </p>
+              {link.submitted_at && (
+                <a
+                  href={`${DOCS_ORIGIN}/api/docs?a=pdf&t=${link.token}`}
+                  className="mt-3 h-10 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-800 hover:bg-gray-50"
+                >
+                  <FileDown size={16} /> Descargar constancia (PDF)
+                </a>
+              )}
             </div>
 
             <div className="grid grid-cols-3 gap-2 mt-3">
