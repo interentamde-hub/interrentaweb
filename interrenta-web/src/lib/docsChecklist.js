@@ -82,7 +82,7 @@ const PERSONAL = {
   id: 'personal',
   title: 'Documentación personal',
   items: [
-    { id: 'cedula', type: 'file', multiple: true, required: true, label: 'Cédula de ciudadanía', hint: 'Por ambas caras. Puedes subir dos fotos o un solo PDF.' },
+    { id: 'cedula', type: 'file', multiple: true, required: true, label: 'Cédula de ciudadanía', hint: 'Por ambas caras. Puede subir dos fotos o un solo PDF.' },
     { id: 'estado_civil', type: 'choice', required: true, label: 'Estado civil', options: ESTADO_CIVIL },
     { id: 'nombre', type: 'text', required: true, label: 'Nombre completo' },
     { id: 'telefono', type: 'text', input: 'tel', required: true, label: 'Teléfono' },
