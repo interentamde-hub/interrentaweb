@@ -21,6 +21,63 @@ const ESTADO_CIVIL = [
 ]
 const CON_PAREJA = { estado_civil: ['casado', 'union'] }
 
+const RUT = { id: 'rut', type: 'file', multiple: true, optional: true, label: 'RUT', hint: 'Actualizado. Si es independiente o actúa a nombre de una empresa.' }
+const OTROS = { id: 'otros', type: 'file', multiple: true, optional: true, label: 'Otros documentos', hint: 'Cualquier otro documento que quiera enviarnos para este proceso.' }
+
+/** Autorización de consulta en centrales de riesgo (arrendatario y deudor). */
+export const CENTRALES_TEXT = [
+  'Con el propósito de avanzar con el proceso de firma del contrato solicito amablemente su autorización para realizar la consulta de su información en las centrales de riesgo y centrales de información financiera, crediticia, comercial y de servicios, tales como Datacrédito Experian y TransUnion (CIFIN).',
+  'Esta consulta tiene como finalidad verificar y analizar su perfil financiero y capacidad de cumplimiento, como parte del proceso de selección previo a la aprobación y eventual firma del contrato de arrendamiento.',
+  'De igual manera, solicitamos su autorización para el tratamiento de sus datos personales, conforme a la Ley 1581 de 2012, la Ley 1266 de 2008 y demás normas concordantes sobre protección de datos personales y Habeas Data.',
+  'Sus datos serán utilizados exclusivamente para los fines relacionados con el estudio de arrendamiento y serán tratados bajo criterios de confidencialidad y seguridad.',
+  'Al aceptar, usted manifiesta que conoce sus derechos a consultar, actualizar y rectificar sus datos personales, solicitar información sobre su tratamiento y ejercer los demás derechos establecidos en la legislación vigente.',
+]
+
+const FIRMA = 'Inter Renta\nVenta y renta de propiedad raíz.'
+
+/** Arriendo: lo mismo para el arrendatario y el deudor solidario. */
+const rentalSections = () => [
+  {
+    id: 'personal',
+    title: 'Documentación personal',
+    items: [
+      { id: 'cedula', type: 'file', multiple: true, required: true, label: 'Copia de la cédula', hint: 'Por ambas caras. Puede subir dos fotos o un solo PDF.' },
+      { id: 'nombre', type: 'text', required: true, label: 'Nombre completo' },
+      { id: 'telefono', type: 'text', input: 'tel', required: true, label: 'Teléfono' },
+      { id: 'correo', type: 'text', input: 'email', required: true, label: 'Correo electrónico' },
+    ],
+  },
+  {
+    id: 'ingresos',
+    title: 'Ingresos y soportes',
+    items: [
+      {
+        id: 'actividad', type: 'choice', required: true, label: '¿Cuál es su actividad económica?',
+        options: [
+          { value: 'empleado', label: 'Empleado(a)' },
+          { value: 'independiente', label: 'Independiente' },
+          { value: 'pensionado', label: 'Pensionado(a)' },
+          { value: 'empresa', label: 'Empresa (persona jurídica)' },
+        ],
+      },
+      { id: 'carta_laboral', type: 'file', multiple: true, required: true, showIf: { actividad: ['empleado'] }, label: 'Carta laboral', hint: 'Con cargo, salario, tipo de contrato y antigüedad. De no más de 30 días.' },
+      { id: 'extractos', type: 'file', multiple: true, required: true, label: 'Extractos bancarios del último trimestre', hint: 'Los de los últimos tres meses.' },
+      RUT,
+      { id: 'declaracion_renta', type: 'file', multiple: true, optional: true, label: 'Declaración de renta', hint: 'La del último año, si declara.' },
+      { id: 'camara_comercio', type: 'file', multiple: true, optional: true, label: 'Certificado de existencia y representación legal', hint: 'Cámara de Comercio, de no más de 30 días. Si es empresa o tiene negocio registrado.' },
+      OTROS,
+    ],
+  },
+  {
+    id: 'referencias',
+    title: 'Referencias',
+    items: [
+      { id: 'ref_laboral', type: 'text', long: true, required: true, label: 'Referencia laboral', hint: 'Nombre, empresa, cargo y teléfono.' },
+      { id: 'ref_familiar', type: 'text', long: true, required: true, label: 'Referencia familiar', hint: 'Nombre, parentesco y teléfono. Que no viva con usted.' },
+    ],
+  },
+]
+
 const PERSONAL = {
   id: 'personal',
   title: 'Documentación personal',
@@ -40,6 +97,11 @@ export const CHECKLISTS = {
   vendedor: {
     role: 'vendedor',
     label: 'Vendedor',
+    folder: 'Vendedor',
+    consent: 'datos',
+    important: 'La documentación será utilizada exclusivamente para las verificaciones y trámites relacionados con el proceso de compraventa.',
+    invite: (url) =>
+      `Cordial saludo.\n\nCon el propósito de avanzar de manera organizada y segura en el proceso de venta de su inmueble, quisiera solicitarle amablemente la documentación necesaria para realizar las respectivas verificaciones y preparar los documentos de la negociación.\n\nPuede cargarla de forma segura en este enlace personal:\n${url}\n\nLa información será manejada con absoluta reserva y utilizada únicamente para los trámites correspondientes a la compraventa.\n\nAgradezco mucho su colaboración y confianza.\n\n${FIRMA}`,
     title: 'Documentos para la venta del inmueble',
     intro:
       'Con el propósito de avanzar de manera organizada y segura en el proceso de compraventa de su inmueble, agradecemos su colaboración con los siguientes documentos e información.',
@@ -93,6 +155,8 @@ export const CHECKLISTS = {
           },
           { id: 'deudas_detalle', type: 'text', long: true, required: true, showIf: { deudas: ['si'] }, label: '¿Cuáles y por qué valor aproximado?' },
           { id: 'cert_bancaria', type: 'file', multiple: true, optional: true, label: 'Certificación bancaria', hint: 'De la cuenta donde desea recibir el pago de la compraventa, cuando sea necesaria.' },
+          RUT,
+          OTROS,
         ],
       },
       {
@@ -111,6 +175,11 @@ export const CHECKLISTS = {
   comprador: {
     role: 'comprador',
     label: 'Comprador',
+    folder: 'Comprador',
+    consent: 'datos',
+    important: 'La documentación será utilizada exclusivamente para las verificaciones y trámites relacionados con el proceso de compraventa.',
+    invite: (url) =>
+      `Cordial saludo.\n\nPara continuar avanzando con el proceso de compra del inmueble, quisiera solicitarle muy amablemente algunos documentos e información necesarios para verificar los datos y preparar correctamente la documentación de la negociación.\n\nPuede cargarlos de forma segura en este enlace personal:\n${url}\n\nToda la información será tratada de manera confidencial y utilizada exclusivamente para este proceso.\n\nMuchas gracias por su disposición y confianza.\n\n${FIRMA}`,
     title: 'Documentos para la compra del inmueble',
     intro:
       'Con el propósito de avanzar de manera organizada y segura en el proceso de compraventa, agradecemos su colaboración con los siguientes documentos e información.',
@@ -133,7 +202,8 @@ export const CHECKLISTS = {
           { id: 'carta_credito', type: 'file', multiple: true, required: true, showIf: { forma_pago: ['credito', 'leasing'] }, label: 'Carta de aprobación del crédito o leasing', hint: 'La que entrega el banco con el monto aprobado.' },
           { id: 'soporte_recursos', type: 'file', multiple: true, optional: true, label: 'Soporte de los recursos', hint: 'Certificación bancaria o extracto que muestre los recursos propios.' },
           { id: 'origen_fondos', type: 'text', long: true, required: true, label: 'Origen de los fondos', hint: 'Por ejemplo: salario, ahorros, venta de un inmueble, herencia.' },
-          { id: 'rut', type: 'file', multiple: true, optional: true, label: 'RUT', hint: 'Si es independiente o compra a nombre de una empresa.' },
+          RUT,
+          OTROS,
         ],
       },
       {
@@ -152,7 +222,35 @@ export const CHECKLISTS = {
   },
 }
 
-export const ROLES = ['vendedor', 'comprador']
+CHECKLISTS.arrendatario = {
+  role: 'arrendatario',
+  label: 'Arrendatario',
+  folder: 'Arrendatario',
+  consent: 'centrales',
+  title: 'Documentos para el estudio de arrendamiento',
+  intro:
+    'Con el propósito de avanzar de manera organizada y segura con el estudio de arrendamiento, agradecemos su colaboración con los siguientes documentos e información.',
+  important: 'La documentación será utilizada exclusivamente para el estudio de arrendamiento y la elaboración del contrato.',
+  invite: (url) =>
+    `Cordial saludo.\n\nCon el propósito de avanzar con el estudio de arrendamiento del inmueble, quisiera solicitarle amablemente algunos documentos e información necesarios para verificar los datos y preparar el contrato.\n\nPuede cargarlos de forma segura en este enlace personal, donde también encontrará la autorización para la consulta en centrales de riesgo:\n${url}\n\nToda la información será tratada de manera confidencial y utilizada exclusivamente para este proceso.\n\nMuchas gracias por su disposición y confianza.\n\n${FIRMA}`,
+  sections: rentalSections(),
+}
+
+CHECKLISTS.deudor = {
+  role: 'deudor',
+  label: 'Deudor solidario',
+  folder: 'Deudor solidario',
+  consent: 'centrales',
+  title: 'Documentos del deudor solidario',
+  intro:
+    'Usted ha sido propuesto(a) como deudor(a) solidario(a) en un contrato de arrendamiento. Para avanzar con el estudio, agradecemos su colaboración con los siguientes documentos e información.',
+  important: 'La documentación será utilizada exclusivamente para el estudio de arrendamiento y la elaboración del contrato.',
+  invite: (url) =>
+    `Cordial saludo.\n\nUsted ha sido propuesto(a) como deudor(a) solidario(a) en el contrato de arrendamiento de un inmueble. Para avanzar con el estudio, quisiera solicitarle amablemente algunos documentos e información necesarios para verificar los datos.\n\nPuede cargarlos de forma segura en este enlace personal, donde también encontrará la autorización para la consulta en centrales de riesgo:\n${url}\n\nToda la información será tratada de manera confidencial y utilizada exclusivamente para este proceso.\n\nMuchas gracias por su disposición y confianza.\n\n${FIRMA}`,
+  sections: rentalSections(),
+}
+
+export const ROLES = ['vendedor', 'comprador', 'arrendatario', 'deudor']
 
 /** El ítem aplica con las respuestas actuales (showIf). */
 export function isVisible(item, answers) {

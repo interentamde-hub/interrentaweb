@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Helmet } from 'react-helmet-async'
-import { Check, FileText, Loader2, Lock, Trash2, Upload, AlertCircle, MessageCircle } from 'lucide-react'
+import { Check, FileText, Loader2, Lock, Trash2, Upload, AlertCircle, MessageCircle, ShieldCheck } from 'lucide-react'
 import logo from '../../assets/LogointerrentaTransparente.png'
-import { CHECKLISTS, isVisible, isDone, progress, missingRequired } from '../../lib/docsChecklist'
+import { CHECKLISTS, CENTRALES_TEXT, isVisible, isDone, progress, missingRequired } from '../../lib/docsChecklist'
 import { fetchDocLink, saveDocAnswers, submitDocs, uploadDocFile, removeDocFile } from '../../services/docs.service'
 import { whatsappUrl } from '../../lib/contact'
 import './docs.css'
@@ -142,9 +142,15 @@ export default function DocsPortal() {
 
   const handleSubmit = async () => {
     const missing = missingRequired(checklist, answers, filesByItem)
-    if (!answers.__autorizacion) {
-      setSubmit({ status: 'error', message: 'Para enviar, marca la autorización de tratamiento de datos.' })
-      document.getElementById('autorizacion')?.focus()
+    const centrales = checklist.consent === 'centrales'
+    if (centrales ? !answers.__centrales : !answers.__autorizacion) {
+      setSubmit({
+        status: 'error',
+        message: centrales
+          ? 'Para enviar, confirma la autorización de consulta en centrales de riesgo.'
+          : 'Para enviar, marca la autorización de tratamiento de datos.',
+      })
+      document.getElementById(centrales ? 'centrales' : 'autorizacion')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return
     }
     if (missing.length && !window.confirm(`Faltan ${missing.length} dato(s) obligatorio(s). Puedes enviar ahora y completarlos después con este mismo enlace. ¿Enviar de todas formas?`)) {
@@ -246,12 +252,57 @@ export default function DocsPortal() {
             </section>
           ))}
 
+          {/* ── Autorización de centrales de riesgo (arriendo) ─────────── */}
+          {checklist.consent === 'centrales' && (
+            <section className="mb-10">
+              <div className="mb-4 flex items-baseline gap-3 px-1">
+                <span className="ir-display text-3xl text-[var(--brass-deep)]">{String(checklist.sections.length + 1).padStart(2, '0')}</span>
+                <h2 className="ir-display text-2xl text-[var(--ink-text)] sm:text-[1.7rem]">Autorización de consulta</h2>
+              </div>
+              <div id="centrales" className="docs-consent">
+                <div className="flex items-center gap-3">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--brass)]/15 text-[var(--brass-light)]">
+                    <ShieldCheck size={22} />
+                  </span>
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--brass-light)]">Centrales de riesgo y Habeas Data</p>
+                    <p className="text-sm text-[var(--muted)]">Datacrédito Experian · TransUnion (CIFIN)</p>
+                  </div>
+                </div>
+                <div className="mt-5 space-y-3 text-[0.95rem] leading-relaxed text-[var(--text)]/90">
+                  {CENTRALES_TEXT.map((t) => <p key={t.slice(0, 24)}>{t}</p>)}
+                </div>
+                <p className="ir-display mt-6 text-xl text-[var(--text)]">
+                  Por favor, confírmenos expresamente si autoriza esta consulta y el tratamiento de sus datos personales.
+                </p>
+                <button
+                  type="button"
+                  role="checkbox"
+                  aria-checked={!!answers.__centrales}
+                  onClick={() => setAnswer('__centrales', !answers.__centrales)}
+                  className={`docs-consent-btn ${answers.__centrales ? 'is-on' : ''}`}
+                >
+                  <span className="docs-consent-box">{answers.__centrales && <Check size={18} strokeWidth={3} />}</span>
+                  <span className="text-left">
+                    <b className="block">Sí, autorizo</b>
+                    <span className="text-sm opacity-80">la consulta en centrales de riesgo y el tratamiento de mis datos personales</span>
+                  </span>
+                </button>
+                {answers.__centrales && answers.__centrales_at && (
+                  <p className="mt-3 text-xs text-[var(--muted)]">
+                    Autorizado el {new Date(answers.__centrales_at).toLocaleString('es-CO', { dateStyle: 'long', timeStyle: 'short' })}.
+                  </p>
+                )}
+              </div>
+            </section>
+          )}
+
           {/* ── Envío ─────────────────────────────────────────────────── */}
           <section className="rounded-[1.5rem] border border-[var(--brass-deep)]/30 bg-white/70 p-5 sm:p-7">
             <p className="text-sm leading-relaxed text-[var(--ink-muted)]">
-              <b className="text-[var(--ink-text)]">Importante:</b> la documentación será utilizada exclusivamente para las
-              verificaciones y trámites relacionados con el proceso de compraventa.
+              <b className="text-[var(--ink-text)]">Importante:</b> {checklist.important}
             </p>
+            {checklist.consent !== 'centrales' && (
             <label className="mt-5 flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-[var(--ink-text)]">
               <input
                 id="autorizacion"
@@ -268,6 +319,7 @@ export default function DocsPortal() {
                 </a>.
               </span>
             </label>
+            )}
 
             {submit.status === 'error' && (
               <p className="mt-4 flex items-center gap-2 text-sm font-medium text-red-700">

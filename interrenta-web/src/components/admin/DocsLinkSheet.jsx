@@ -29,7 +29,13 @@ export default function DocsLinkSheet({ property, role, onClose }) {
         setStatus('ready')
       } catch (err) {
         if (!alive) return
-        setError(/doc_links/.test(err.message || '') ? 'Falta crear las tablas del portal en Supabase (supabase/documentacion.sql).' : err.message)
+        setError(
+          /role_check/.test(err.message || '')
+            ? 'Falta actualizar Supabase para los enlaces de arriendo (supabase/documentacion-arriendo.sql).'
+            : /doc_links/.test(err.message || '')
+              ? 'Falta crear las tablas del portal en Supabase (supabase/documentacion.sql).'
+              : err.message,
+        )
         setStatus('error')
       }
     })()
@@ -52,7 +58,7 @@ export default function DocsLinkSheet({ property, role, onClose }) {
   }
 
   const share = () => {
-    const msg = `Hola, te comparto el enlace para cargar los documentos de la ${role === 'vendedor' ? 'venta' : 'compra'} del inmueble ${property.code || ''} con InterRenta. Es personal, no lo compartas:\n${url}`
+    const msg = checklist.invite(url)
     window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener')
   }
 

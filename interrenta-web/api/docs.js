@@ -27,14 +27,13 @@
  */
 
 import { createClient } from "@supabase/supabase-js";
-import { CHECKLISTS, findItem, isVisible, answerText } from "../src/lib/docsChecklist.js";
+import { CHECKLISTS, CENTRALES_TEXT, findItem, isVisible, answerText } from "../src/lib/docsChecklist.js";
 
 const MAX_FILE = 25 * 1024 * 1024; // 25 MB por archivo
 const MAX_FILES_PER_ITEM = 10;
 const UPLOAD_PREFIX = "https://www.googleapis.com/upload/drive/v3/files?";
 const ALLOWED = /^(application\/pdf|image\/(jpeg|png|webp|heic|heif|gif)|application\/(msword|vnd\.openxmlformats-officedocument\.wordprocessingml\.document))$/i;
 const ROOT_NAME = "InterRenta · Documentación";
-const ROLE_FOLDER = { vendedor: "Vendedor", comprador: "Comprador" };
 
 // ── Supabase (servidor) ──────────────────────────────────────────────────────
 function db() {
@@ -83,8 +82,32 @@ function cleanAnswers(checklist, input) {
     }
   }
   if (input.__autorizacion === true) out.__autorizacion = true;
+  if (input.__centrales === true) out.__centrales = true;
   return out;
 }
+
+/**
+ * Constancia de cada autorización: fecha e IP de cuando se marcó por primera
+ * vez. La pone el servidor (el navegador no puede inventarla) y se conserva
+ * mientras siga marcada.
+ */
+function stampConsents(answers, previous, req) {
+  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || null;
+  for (const key of ["__autorizacion", "__centrales"]) {
+    if (!answers[key]) continue;
+    if (previous?.[`${key}_at`]) {
+      answers[`${key}_at`] = previous[`${key}_at`];
+      answers[`${key}_ip`] = previous[`${key}_ip`] ?? null;
+    } else {
+      answers[`${key}_at`] = new Date().toISOString();
+      answers[`${key}_ip`] = ip;
+    }
+  }
+  return answers;
+}
+
+const fmtFecha = (iso) =>
+  new Date(iso).toLocaleString("es-CO", { timeZone: "America/Bogota", dateStyle: "long", timeStyle: "short" });
 
 // ── Google Drive ─────────────────────────────────────────────────────────────
 let cachedToken = null;
@@ -145,7 +168,7 @@ async function roleFolder(sb, link) {
   const root = await ensureFolder(ROOT_NAME, { ir: "root" });
   const propName = cleanName([p.code, p.title].filter(Boolean).join(" · ")).slice(0, 120) || "Inmueble";
   const prop = await ensureFolder(propName, { ir: "prop", pid: link.property_id }, root);
-  const folder = await ensureFolder(ROLE_FOLDER[link.role], { ir: "role", pid: link.property_id, role: link.role }, prop);
+  const folder = await ensureFolder(CHECKLISTS[link.role].folder, { ir: "role", pid: link.property_id, role: link.role }, prop);
   await sb.from("doc_links").update({ drive_folder_id: folder }).eq("id", link.id);
   return folder;
 }
@@ -191,7 +214,15 @@ function summaryHtml(link, checklist, answers, files) {
     }
     html += `</ul>`;
   });
-  html += `<p><i>Autorizó el tratamiento de sus datos personales (Ley 1581 de 2012): ${answers.__autorizacion ? "Sí" : "No"}.</i></p>`;
+  if (checklist.consent === "centrales") {
+    html += `<h2>Autorización de consulta en centrales de riesgo y tratamiento de datos</h2>`;
+    html += CENTRALES_TEXT.map((t) => `<p>${esc(t)}</p>`).join("");
+    html += answers.__centrales
+      ? `<p><b>AUTORIZÓ</b> expresamente la consulta y el tratamiento de sus datos el ${esc(fmtFecha(answers.__centrales_at || Date.now()))}${answers.__centrales_ip ? ` (IP ${esc(answers.__centrales_ip)})` : ""}.</p>`
+      : `<p><b>NO ha autorizado</b> la consulta en centrales de riesgo.</p>`;
+  } else {
+    html += `<p><i>Autorizó el tratamiento de sus datos personales (Ley 1581 de 2012): ${answers.__autorizacion ? `Sí, el ${esc(fmtFecha(answers.__autorizacion_at || Date.now()))}` : "No"}.</i></p>`;
+  }
   return `<html><head><meta charset="utf-8"></head><body>${html}</body></html>`;
 }
 
@@ -291,7 +322,7 @@ export default async function handler(req, res) {
 
     // ── Guardar borrador ─────────────────────────────────────────────────────
     if (action === "save") {
-      const answers = cleanAnswers(checklist, body.answers);
+      const answers = stampConsents(cleanAnswers(checklist, body.answers), link.answers, req);
       await sb.from("doc_links").update({ answers, updated_at: new Date().toISOString() }).eq("id", link.id);
       return res.status(200).json({ ok: true });
     }
@@ -337,8 +368,10 @@ export default async function handler(req, res) {
 
     // ── Enviar ───────────────────────────────────────────────────────────────
     if (action === "submit") {
-      const answers = cleanAnswers(checklist, body.answers);
-      if (!answers.__autorizacion) return res.status(400).json({ error: "Falta la autorización de tratamiento de datos." });
+      const answers = stampConsents(cleanAnswers(checklist, body.answers), link.answers, req);
+      if (checklist.consent === "centrales" ? !answers.__centrales : !answers.__autorizacion) {
+        return res.status(400).json({ error: "Falta la autorización para continuar." });
+      }
       const files = await listFiles(sb, link.id);
       const docId = await writeSummary(sb, link, checklist, answers, files);
       const now = new Date().toISOString();

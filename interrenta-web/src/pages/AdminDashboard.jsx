@@ -29,6 +29,14 @@ const TYPE_LABEL = {
   local: 'Local comercial', finca: 'Finca', bodega: 'Bodega',
 }
 
+// Enlaces del portal de documentos (documentacion.interrenta.com)
+const DOC_ROLES = [
+  { role: 'vendedor', label: 'Vendedor' },
+  { role: 'comprador', label: 'Comprador' },
+  { role: 'arrendatario', label: 'Arrendatario', rent: true },
+  { role: 'deudor', label: 'Deudor', rent: true },
+]
+
 const formatPrice = (n) => (n ? `$${Number(n).toLocaleString('es-CO')}` : '—')
 
 export default function AdminDashboard() {
@@ -316,16 +324,16 @@ export default function AdminDashboard() {
                   </select>
                 </label>
 
-                {/* Enlaces únicos del portal de documentos */}
-                <div className="flex gap-1.5 w-full sm:w-auto">
-                  {['vendedor', 'comprador'].map((role) => (
+                {/* Enlaces únicos del portal de documentos: venta (ámbar) y arriendo (azul) */}
+                <div className="grid grid-cols-2 sm:flex gap-1.5 w-full sm:w-auto">
+                  {DOC_ROLES.map(({ role, label, rent }) => (
                     <button
                       key={role}
                       onClick={() => setDocsFor({ property, role })}
-                      title={`Enlace de documentos para el ${role}`}
-                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl text-sm font-medium text-amber-800 bg-amber-50 hover:bg-amber-100"
+                      title={`Enlace de documentos: ${label}`}
+                      className={`inline-flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl text-sm font-medium ${rent ? 'text-sky-800 bg-sky-50 hover:bg-sky-100' : 'text-amber-800 bg-amber-50 hover:bg-amber-100'}`}
                     >
-                      <FileUp size={17} /> {role === 'vendedor' ? 'Vendedor' : 'Comprador'}
+                      <FileUp size={17} /> {label}
                     </button>
                   ))}
                 </div>
